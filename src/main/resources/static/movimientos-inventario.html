@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Movimientos de Inventario</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+            <a href="/dashboard.html">🏠 Inicio</a>
+            <a href="/productos.html">📦 Productos</a>
+            <a href="/categorias.html">🏷️ Categorías</a>
+            <a href="/marcas.html">🏷️ Marcas</a>
+            <a href="/inventario.html">📊 Inventario</a>
+            <a href="/compras.html">🛒 Compras</a>
+            <a href="/ventas.html">💰 Ventas</a>
+            <a href="/clientes.html">👥 Clientes</a>
+            <a href="/proveedores.html">🚚 Proveedores</a>
+            <a href="/vehiculos.html">🚗 Vehículos</a>
+            <a href="/usuarios.html">👤 Usuarios</a>
+            <a href="/movimientos-inventario.html" class="active">📋 Movimientos</a>
+            <a href="/logout">🚪 Cerrar sesión</a>
+        </nav>
+
+    </aside>
+
+
+    <main class="content">
+
+        <div class="top">
+
+            <div>
+                <h1>Movimientos de inventario</h1>
+                <div class="subtitle">
+                    Consulta y trazabilidad de entradas, salidas y ajustes.
+                </div>
+            </div>
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <!-- RESUMEN -->
+
+        <section class="movement-summary">
+
+            <div class="movement-card">
+                <div class="label">Entradas</div>
+                <div class="value" id="totalEntradas">0</div>
+            </div>
+
+            <div class="movement-card">
+                <div class="label">Salidas</div>
+                <div class="value" id="totalSalidas">0</div>
+            </div>
+
+            <div class="movement-card">
+                <div class="label">Ajustes</div>
+                <div class="value" id="totalAjustes">0</div>
+            </div>
+
+        </section>
+
+
+        <!-- FILTROS -->
+
+        <section class="movement-filters">
+
+            <div class="movement-filter-grid">
+
+                <div class="movement-filter-group">
+                    <label for="buscar">Buscar</label>
+
+                    <input
+                            id="buscar"
+                            type="text"
+                            placeholder="Producto, código, usuario, referencia o motivo">
+                </div>
+
+
+                <div class="movement-filter-group">
+                    <label for="tipo">Tipo</label>
+
+                    <select id="tipo">
+                        <option value="">Todos</option>
+                        <option value="ENTRADA">Entrada</option>
+                        <option value="SALIDA">Salida</option>
+                        <option value="AJUSTE">Ajuste</option>
+                    </select>
+                </div>
+
+
+                <div class="movement-filter-group">
+                    <label for="desde">Desde</label>
+
+                    <input id="desde" type="date">
+                </div>
+
+
+                <div class="movement-filter-group">
+                    <label for="hasta">Hasta</label>
+
+                    <input id="hasta" type="date">
+                </div>
+
+
+                <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="limpiarFiltros()">
+
+                    Limpiar
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- TABLA -->
+
+        <section class="table-card">
+
+            <div class="movement-table-wrap">
+
+                <table>
+
+                    <thead>
+
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Código</th>
+                        <th>Usuario</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Existencia anterior</th>
+                        <th>Existencia nueva</th>
+                        <th>Referencia</th>
+                        <th>ID referencia</th>
+                        <th>Motivo</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody id="tablaMovimientos">
+
+                    <tr>
+                        <td colspan="11" class="empty">
+                            Cargando movimientos...
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    const API = "/api/movimientos-inventario";
+
+    let movimientos = [];
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        cargarMovimientos();
+
+        document
+            .getElementById("buscar")
+            .addEventListener("input", aplicarFiltros);
+
+        document
+            .getElementById("tipo")
+            .addEventListener("change", aplicarFiltros);
+
+        document
+            .getElementById("desde")
+            .addEventListener("change", aplicarFiltros);
+
+        document
+            .getElementById("hasta")
+            .addEventListener("change", aplicarFiltros);
+
+    });
+
+
+    async function cargarMovimientos() {
+
+        try {
+
+            const response = await fetch(API);
+
+            if (!response.ok) {
+                throw new Error(
+                    "No fue posible consultar los movimientos."
+                );
+            }
+
+            movimientos = await response.json();
+
+            movimientos.sort(
+                (a, b) =>
+                    new Date(b.fechaMovimiento || 0) -
+                    new Date(a.fechaMovimiento || 0)
+            );
+
+            actualizarResumen(movimientos);
+
+            renderizar(movimientos);
+
+        } catch (error) {
+
+            document.getElementById("tablaMovimientos").innerHTML =
+                `<tr>
+                    <td colspan="11" class="empty">
+                        ${escapeHtml(error.message)}
+                    </td>
+                </tr>`;
+
+        }
+
+    }
+
+
+    function aplicarFiltros() {
+
+        const texto =
+            document
+                .getElementById("buscar")
+                .value
+                .trim()
+                .toLowerCase();
+
+        const tipo =
+            document.getElementById("tipo").value;
+
+        const desde =
+            document.getElementById("desde").value;
+
+        const hasta =
+            document.getElementById("hasta").value;
+
+
+        const filtrados = movimientos.filter(m => {
+
+            const producto = m.producto || {};
+            const usuario = m.usuario || {};
+
+
+            const searchable = [
+
+                producto.nombre,
+                producto.codigo,
+
+                usuario.username,
+                usuario.nombres,
+                usuario.apellidos,
+
+                m.referenciaTipo,
+                m.referenciaId,
+                m.motivo,
+                m.tipoMovimiento
+
+            ]
+            .join(" ")
+            .toLowerCase();
+
+
+            if (
+                texto &&
+                !searchable.includes(texto)
+            ) {
+                return false;
+            }
+
+
+            if (
+                tipo &&
+                m.tipoMovimiento !== tipo
+            ) {
+                return false;
+            }
+
+
+            const fecha =
+                m.fechaMovimiento
+                    ? new Date(m.fechaMovimiento)
+                    : null;
+
+
+            if (fecha && desde) {
+
+                const inicio =
+                    new Date(
+                        desde + "T00:00:00"
+                    );
+
+                if (fecha < inicio) {
+                    return false;
+                }
+
+            }
+
+
+            if (fecha && hasta) {
+
+                const fin =
+                    new Date(
+                        hasta + "T23:59:59"
+                    );
+
+                if (fecha > fin) {
+                    return false;
+                }
+
+            }
+
+
+            return true;
+
+        });
+
+
+        actualizarResumen(filtrados);
+
+        renderizar(filtrados);
+
+    }
+
+
+    function actualizarResumen(lista) {
+
+        const entradas = lista
+            .filter(
+                m => m.tipoMovimiento === "ENTRADA"
+            )
+            .reduce(
+                (sum, m) =>
+                    sum + Number(m.cantidad || 0),
+                0
+            );
+
+
+        const salidas = lista
+            .filter(
+                m => m.tipoMovimiento === "SALIDA"
+            )
+            .reduce(
+                (sum, m) =>
+                    sum + Number(m.cantidad || 0),
+                0
+            );
+
+
+        const ajustes = lista
+            .filter(
+                m => m.tipoMovimiento === "AJUSTE"
+            )
+            .reduce(
+                (sum, m) =>
+                    sum + Number(m.cantidad || 0),
+                0
+            );
+
+
+        document.getElementById(
+            "totalEntradas"
+        ).textContent =
+            formatearNumero(entradas);
+
+
+        document.getElementById(
+            "totalSalidas"
+        ).textContent =
+            formatearNumero(salidas);
+
+
+        document.getElementById(
+            "totalAjustes"
+        ).textContent =
+            formatearNumero(ajustes);
+
+    }
+
+
+    function renderizar(lista) {
+
+        const tbody =
+            document.getElementById(
+                "tablaMovimientos"
+            );
+
+
+        if (!lista.length) {
+
+            tbody.innerHTML =
+                `<tr>
+                    <td colspan="11" class="empty">
+                        No hay movimientos para los filtros seleccionados.
+                    </td>
+                </tr>`;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML = lista.map(m => {
+
+            const producto =
+                m.producto || {};
+
+            const usuario =
+                m.usuario || {};
+
+            const tipo =
+                m.tipoMovimiento || "";
+
+            const clase =
+                tipo.toLowerCase();
+
+
+            const nombreUsuario =
+                [
+                    usuario.nombres,
+                    usuario.apellidos
+                ]
+                .filter(Boolean)
+                .join(" ")
+                ||
+                usuario.username
+                ||
+                (
+                    usuario.id
+                        ? "Usuario #" + usuario.id
+                        : "—"
+                );
+
+
+            return `
+
+                <tr>
+
+                    <td>
+                        ${formatearFecha(m.fechaMovimiento)}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            producto.nombre || "—"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            producto.codigo || "—"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(nombreUsuario)}
+                    </td>
+
+                    <td>
+
+                        <span class="movement-badge ${clase}">
+                            ${escapeHtml(tipo || "—")}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        ${formatearNumero(m.cantidad)}
+                    </td>
+
+                    <td>
+                        ${formatearNumero(
+                            m.existenciaAnterior
+                        )}
+                    </td>
+
+                    <td>
+                        ${formatearNumero(
+                            m.existenciaNueva
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            m.referenciaTipo || "—"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            m.referenciaId ?? "—"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            m.motivo || "—"
+                        )}
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    function limpiarFiltros() {
+
+        document.getElementById("buscar").value = "";
+
+        document.getElementById("tipo").value = "";
+
+        document.getElementById("desde").value = "";
+
+        document.getElementById("hasta").value = "";
+
+        aplicarFiltros();
+
+    }
+
+
+    function formatearFecha(valor) {
+
+        if (!valor) {
+            return "—";
+        }
+
+
+        const fecha =
+            new Date(valor);
+
+
+        if (isNaN(fecha.getTime())) {
+            return escapeHtml(
+                String(valor)
+            );
+        }
+
+
+        return fecha.toLocaleString(
+            "es-CO",
+            {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            }
+        );
+
+    }
+
+
+    function formatearNumero(valor) {
+
+        const numero =
+            Number(valor);
+
+
+        if (!Number.isFinite(numero)) {
+            return "0";
+        }
+
+
+        return numero.toLocaleString(
+            "es-CO",
+            {
+                maximumFractionDigits: 2
+            }
+        );
+
+    }
+
+
+    function escapeHtml(valor) {
+
+        return String(valor ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+    }
+
+</script>
+
+</body>
+</html>

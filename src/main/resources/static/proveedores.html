@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Proveedores</title>
+
+    <!-- ESTILOS GENERALES -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- =====================================================
+         BARRA LATERAL
+    ====================================================== -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html" class="active">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+            <a href="/logout">
+                🚪 Cerrar sesión
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- =====================================================
+         CONTENIDO PRINCIPAL
+    ====================================================== -->
+    <main class="main">
+
+        <!-- ENCABEZADO -->
+        <div class="header">
+
+            <div>
+
+                <h1>Proveedores</h1>
+
+                <p>
+                    Empresas y personas que suministran repuestos al sistema.
+                </p>
+
+            </div>
+
+            <div class="user">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <!-- MENSAJES -->
+        <div id="message" class="message"></div>
+
+
+        <!-- =================================================
+             BARRA DE BÚSQUEDA
+        ================================================== -->
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar por NIT, nombre, contacto o ciudad..."
+            >
+
+            <button
+                    id="btnNuevo"
+                    class="btn btn-primary"
+                    type="button"
+            >
+                + Nuevo proveedor
+            </button>
+
+        </section>
+
+
+        <!-- =================================================
+             TABLA DE PROVEEDORES
+        ================================================== -->
+        <section class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>NIT</th>
+                    <th>Nombre</th>
+                    <th>Contacto</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Ciudad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+                </thead>
+
+                <tbody id="tabla">
+
+                <tr>
+                    <td colspan="8" class="empty">
+                        Cargando proveedores...
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL
+========================================================== -->
+
+<div id="modal" class="modal">
+
+    <div class="modal-content">
+
+        <!-- ENCABEZADO DEL MODAL -->
+        <div class="modal-header">
+
+            <h2 id="titulo">
+                Nuevo proveedor
+            </h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+        <form id="form">
+
+            <input
+                    type="hidden"
+                    id="id"
+            >
+
+
+            <div class="form-grid">
+
+                <!-- NIT -->
+                <div class="form-group">
+
+                    <label for="nit">
+                        NIT *
+                    </label>
+
+                    <input
+                            id="nit"
+                            type="text"
+                            maxlength="30"
+                            required
+                    >
+
+                </div>
+
+
+                <!-- NOMBRE -->
+                <div class="form-group">
+
+                    <label for="nombre">
+                        Nombre *
+                    </label>
+
+                    <input
+                            id="nombre"
+                            type="text"
+                            maxlength="150"
+                            required
+                    >
+
+                </div>
+
+
+                <!-- CONTACTO -->
+                <div class="form-group">
+
+                    <label for="contacto">
+                        Contacto
+                    </label>
+
+                    <input
+                            id="contacto"
+                            type="text"
+                            maxlength="100"
+                    >
+
+                </div>
+
+
+                <!-- TELÉFONO -->
+                <div class="form-group">
+
+                    <label for="telefono">
+                        Teléfono
+                    </label>
+
+                    <input
+                            id="telefono"
+                            type="text"
+                            maxlength="30"
+                    >
+
+                </div>
+
+
+                <!-- CORREO -->
+                <div class="form-group">
+
+                    <label for="correo">
+                        Correo
+                    </label>
+
+                    <input
+                            id="correo"
+                            type="email"
+                            maxlength="150"
+                    >
+
+                </div>
+
+
+                <!-- DIRECCIÓN -->
+                <div class="form-group">
+
+                    <label for="direccion">
+                        Dirección
+                    </label>
+
+                    <input
+                            id="direccion"
+                            type="text"
+                            maxlength="200"
+                    >
+
+                </div>
+
+
+                <!-- CIUDAD -->
+                <div class="form-group">
+
+                    <label for="ciudad">
+                        Ciudad
+                    </label>
+
+                    <input
+                            id="ciudad"
+                            type="text"
+                            maxlength="100"
+                    >
+
+                </div>
+
+
+                <!-- ESTADO -->
+                <div class="form-group">
+
+                    <label for="estado">
+                        Estado
+                    </label>
+
+                    <select id="estado">
+
+                        <option value="true">
+                            Activo
+                        </option>
+
+                        <option value="false">
+                            Inactivo
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+            <div class="modal-actions">
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn btn-primary"
+                >
+                    Guardar proveedor
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================== -->
+
+<script>
+
+    const API = '/api/proveedores';
+
+    let proveedores = [];
+
+
+    /* =====================================================
+       INICIO
+    ====================================================== */
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        document
+            .getElementById('btnNuevo')
+            .addEventListener('click', abrirNuevo);
+
+
+        document
+            .getElementById('buscar')
+            .addEventListener('input', renderizar);
+
+
+        document
+            .getElementById('form')
+            .addEventListener('submit', e => {
+
+                e.preventDefault();
+
+                guardar();
+
+            });
+
+
+        await cargar();
+
+    });
+
+
+    /* =====================================================
+       CARGAR PROVEEDORES
+    ====================================================== */
+
+    async function cargar() {
+
+        try {
+
+            const r = await fetch(API);
+
+            if (!r.ok) {
+
+                throw new Error(
+                    'No fue posible cargar los proveedores.'
+                );
+
+            }
+
+            proveedores = await r.json();
+
+            renderizar();
+
+        } catch (e) {
+
+            document.getElementById('tabla').innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        No fue posible cargar los proveedores.
+                    </td>
+                </tr>
+            `;
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       MOSTRAR TABLA
+    ====================================================== */
+
+    function renderizar() {
+
+        const texto = document
+            .getElementById('buscar')
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const lista = proveedores.filter(p =>
+
+            String(p.nit || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(p.nombre || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(p.contacto || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(p.ciudad || '')
+                .toLowerCase()
+                .includes(texto)
+
+        );
+
+
+        const tbody = document.getElementById('tabla');
+
+
+        if (!lista.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        No hay proveedores registrados.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML = lista.map(p => `
+
+            <tr>
+
+                <td>
+                    <strong>
+                        ${esc(p.nit || '')}
+                    </strong>
+                </td>
+
+                <td>
+                    ${esc(p.nombre || '')}
+                </td>
+
+                <td>
+                    ${esc(p.contacto || '')}
+                </td>
+
+                <td>
+                    ${esc(p.telefono || '')}
+                </td>
+
+                <td>
+                    ${esc(p.correo || '')}
+                </td>
+
+                <td>
+                    ${esc(p.ciudad || '')}
+                </td>
+
+                <td>
+
+                    <span class="status ${
+                        p.estado === false
+                            ? 'status-inactive'
+                            : 'status-active'
+                    }">
+
+                        ${
+                            p.estado === false
+                                ? 'Inactivo'
+                                : 'Activo'
+                        }
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-edit"
+                        onclick="editar(${p.id})"
+                        type="button"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="btn btn-delete"
+                        onclick="eliminar(${p.id})"
+                        type="button"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join('');
+
+    }
+
+
+    /* =====================================================
+       LIMPIAR FORMULARIO
+    ====================================================== */
+
+    function limpiar() {
+
+        [
+            'id',
+            'nit',
+            'nombre',
+            'contacto',
+            'telefono',
+            'correo',
+            'direccion',
+            'ciudad'
+
+        ].forEach(x => {
+
+            document.getElementById(x).value = '';
+
+        });
+
+
+        document.getElementById('estado').value = 'true';
+
+    }
+
+
+    /* =====================================================
+       NUEVO PROVEEDOR
+    ====================================================== */
+
+    function abrirNuevo() {
+
+        limpiar();
+
+        document.getElementById('titulo').textContent =
+            'Nuevo proveedor';
+
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+
+        document
+            .getElementById('nit')
+            .focus();
+
+    }
+
+
+    /* =====================================================
+       EDITAR PROVEEDOR
+    ====================================================== */
+
+    function editar(id) {
+
+        const p = proveedores.find(
+            x => x.id === id
+        );
+
+
+        if (!p) {
+            return;
+        }
+
+
+        document.getElementById('titulo').textContent =
+            'Editar proveedor';
+
+
+        document.getElementById('id').value =
+            p.id;
+
+
+        document.getElementById('nit').value =
+            p.nit || '';
+
+
+        document.getElementById('nombre').value =
+            p.nombre || '';
+
+
+        document.getElementById('contacto').value =
+            p.contacto || '';
+
+
+        document.getElementById('telefono').value =
+            p.telefono || '';
+
+
+        document.getElementById('correo').value =
+            p.correo || '';
+
+
+        document.getElementById('direccion').value =
+            p.direccion || '';
+
+
+        document.getElementById('ciudad').value =
+            p.ciudad || '';
+
+
+        document.getElementById('estado').value =
+            String(p.estado !== false);
+
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+
+        document
+            .getElementById('nit')
+            .focus();
+
+    }
+
+
+    /* =====================================================
+       CERRAR MODAL
+    ====================================================== */
+
+    function cerrarModal() {
+
+        document
+            .getElementById('modal')
+            .classList.remove('show');
+
+    }
+
+
+    /* =====================================================
+       GUARDAR PROVEEDOR
+    ====================================================== */
+
+    async function guardar() {
+
+        const id =
+            document.getElementById('id').value;
+
+
+        const datos = {
+
+            nit:
+                document
+                    .getElementById('nit')
+                    .value
+                    .trim(),
+
+            nombre:
+                document
+                    .getElementById('nombre')
+                    .value
+                    .trim(),
+
+            contacto:
+                document
+                    .getElementById('contacto')
+                    .value
+                    .trim() || null,
+
+            telefono:
+                document
+                    .getElementById('telefono')
+                    .value
+                    .trim() || null,
+
+            correo:
+                document
+                    .getElementById('correo')
+                    .value
+                    .trim() || null,
+
+            direccion:
+                document
+                    .getElementById('direccion')
+                    .value
+                    .trim() || null,
+
+            ciudad:
+                document
+                    .getElementById('ciudad')
+                    .value
+                    .trim() || null,
+
+            estado:
+                document
+                    .getElementById('estado')
+                    .value === 'true'
+
+        };
+
+
+        if (!datos.nit || !datos.nombre) {
+
+            mostrar(
+                'NIT y nombre son obligatorios.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const r = await fetch(
+                id
+                    ? `${API}/${id}`
+                    : API,
+                {
+                    method: id
+                        ? 'PUT'
+                        : 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body: JSON.stringify(datos)
+
+                }
+            );
+
+
+            if (!r.ok) {
+
+                const t = await r.text();
+
+                throw new Error(
+                    t ||
+                    'No fue posible guardar el proveedor.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrar(
+                id
+                    ? 'Proveedor actualizado correctamente.'
+                    : 'Proveedor creado correctamente.',
+                'success'
+            );
+
+
+            await cargar();
+
+        } catch (e) {
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       ELIMINAR PROVEEDOR
+    ====================================================== */
+
+    async function eliminar(id) {
+
+        const p =
+            proveedores.find(
+                x => x.id === id
+            );
+
+
+        if (!p) {
+            return;
+        }
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar el proveedor "${p.nombre}"?`
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const r = await fetch(
+                `${API}/${id}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+
+            if (!r.ok) {
+
+                const t = await r.text();
+
+                throw new Error(
+                    t ||
+                    'No fue posible eliminar el proveedor.'
+                );
+
+            }
+
+
+            mostrar(
+                'Proveedor eliminado correctamente.',
+                'success'
+            );
+
+
+            await cargar();
+
+        } catch (e) {
+
+            mostrar(
+                'No se pudo eliminar el proveedor. Si está asociado a compras, debemos conservarlo y manejar su estado.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       MENSAJES
+    ====================================================== */
+
+    function mostrar(texto, tipo) {
+
+        const elemento =
+            document.getElementById('message');
+
+
+        elemento.textContent =
+            texto;
+
+
+        elemento.className =
+            `message ${tipo}`;
+
+
+        setTimeout(() => {
+
+            elemento.className =
+                'message';
+
+            elemento.textContent =
+                '';
+
+        }, 3500);
+
+    }
+
+
+    /* =====================================================
+       ESCAPAR HTML
+    ====================================================== */
+
+    function esc(v) {
+
+        return String(v)
+
+            .replaceAll(
+                '&',
+                '&amp;'
+            )
+
+            .replaceAll(
+                '<',
+                '&lt;'
+            )
+
+            .replaceAll(
+                '>',
+                '&gt;'
+            )
+
+            .replaceAll(
+                '"',
+                '&quot;'
+            )
+
+            .replaceAll(
+                "'",
+                '&#039;'
+            );
+
+    }
+
+
+    /* =====================================================
+       CERRAR AL HACER CLICK FUERA DEL MODAL
+    ====================================================== */
+
+    document
+        .getElementById('modal')
+        .addEventListener('click', e => {
+
+            if (e.target.id === 'modal') {
+
+                cerrarModal();
+
+            }
+
+        });
+
+</script>
+
+</body>
+</html>

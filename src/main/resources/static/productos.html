@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Productos</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+            <a href="/dashboard.html">🏠 Inicio</a>
+            <a href="/productos.html" class="active">📦 Productos</a>
+            <a href="/categorias.html">🏷️ Categorías</a>
+            <a href="/marcas.html">🏷️ Marcas</a>
+            <a href="/inventario.html">📊 Inventario</a>
+            <a href="/compras.html">🛒 Compras</a>
+            <a href="/ventas.html">💰 Ventas</a>
+            <a href="/clientes.html">👥 Clientes</a>
+            <a href="/proveedores.html">🚚 Proveedores</a>
+            <a href="/vehiculos.html">🚗 Vehículos</a>
+            <a href="/usuarios.html">👤 Usuarios</a>
+            <a href="/movimientos-inventario.html">📋 Movimientos</a>
+        </nav>
+
+    </aside>
+
+
+    <main class="content">
+
+        <div class="top">
+
+            <div>
+
+                <h1>Productos</h1>
+
+                <p>
+                    Administración del catálogo de repuestos.
+                </p>
+
+            </div>
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <div class="toolbar">
+
+            <input
+                    type="text"
+                    id="searchInput"
+                    class="search"
+                    placeholder="Buscar por código o nombre..."
+                    oninput="filtrarProductos()"
+            >
+
+            <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="abrirModal()"
+            >
+                + Nuevo producto
+            </button>
+
+        </div>
+
+
+        <div id="message" class="message"></div>
+
+
+        <div class="table-card">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Marca</th>
+                    <th>Precio venta</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+                </thead>
+
+                <tbody id="productosTable">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- MODAL -->
+
+<div id="modal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="modalTitle">
+                Nuevo producto
+            </h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="productoForm">
+
+            <input
+                    type="hidden"
+                    id="productoId"
+            >
+
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label>
+                        Código *
+                    </label>
+
+                    <input
+                            type="text"
+                            id="codigo"
+                            required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Nombre *
+                    </label>
+
+                    <input
+                            type="text"
+                            id="nombre"
+                            required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Categoría *
+                    </label>
+
+                    <select
+                            id="categoria"
+                            required
+                    >
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Marca
+                    </label>
+
+                    <select id="marca">
+
+                        <option value="">
+                            Sin marca
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Referencia
+                    </label>
+
+                    <input
+                            type="text"
+                            id="referencia"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Unidad de medida
+                    </label>
+
+                    <input
+                            type="text"
+                            id="unidadMedida"
+                            value="UNIDAD"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Precio compra
+                    </label>
+
+                    <input
+                            type="number"
+                            id="precioCompra"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Precio venta
+                    </label>
+
+                    <input
+                            type="number"
+                            id="precioVenta"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Stock mínimo
+                    </label>
+
+                    <input
+                            type="number"
+                            id="stockMinimo"
+                            min="0"
+                            value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Stock máximo
+                    </label>
+
+                    <input
+                            type="number"
+                            id="stockMaximo"
+                            min="0"
+                            value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Estado
+                    </label>
+
+                    <select id="estado">
+
+                        <option value="true">
+                            Activo
+                        </option>
+
+                        <option value="false">
+                            Inactivo
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>
+                        Descripción
+                    </label>
+
+                    <textarea
+                            id="descripcion"
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn btn-primary"
+                >
+                    Guardar producto
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    let productos = [];
+    let categorias = [];
+    let marcas = [];
+
+
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        await cargarCategorias();
+        await cargarMarcas();
+        await cargarProductos();
+
+    });
+
+
+    async function cargarProductos() {
+
+        try {
+
+            const response =
+                await fetch("/api/productos");
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "No se pudieron cargar los productos."
+                );
+
+            }
+
+
+            productos =
+                await response.json();
+
+
+            mostrarProductos(productos);
+
+
+        } catch (error) {
+
+            mostrarMensaje(
+                error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+
+    async function cargarCategorias() {
+
+        try {
+
+            const response =
+                await fetch("/api/categorias");
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "No se pudieron cargar las categorías."
+                );
+
+            }
+
+
+            categorias =
+                await response.json();
+
+
+            const select =
+                document.getElementById("categoria");
+
+
+            select.innerHTML =
+                '<option value="">Seleccione...</option>';
+
+
+            categorias.forEach(categoria => {
+
+                select.innerHTML += `
+                    <option value="${categoria.id}">
+                        ${categoria.nombre}
+                    </option>
+                `;
+
+            });
+
+
+        } catch (error) {
+
+            mostrarMensaje(
+                error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+
+    async function cargarMarcas() {
+
+        try {
+
+            const response =
+                await fetch("/api/marcas");
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "No se pudieron cargar las marcas."
+                );
+
+            }
+
+
+            marcas =
+                await response.json();
+
+
+            const select =
+                document.getElementById("marca");
+
+
+            select.innerHTML =
+                '<option value="">Sin marca</option>';
+
+
+            marcas.forEach(marca => {
+
+                select.innerHTML += `
+                    <option value="${marca.id}">
+                        ${marca.nombre}
+                    </option>
+                `;
+
+            });
+
+
+        } catch (error) {
+
+            mostrarMensaje(
+                error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+
+    function mostrarProductos(lista) {
+
+        const table =
+            document.getElementById("productosTable");
+
+
+        table.innerHTML = "";
+
+
+        if (!lista || lista.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No hay productos registrados.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        lista.forEach(producto => {
+
+            const categoria =
+                producto.categoria
+                    ? producto.categoria.nombre
+                    : "-";
+
+
+            const marca =
+                producto.marca
+                    ? producto.marca.nombre
+                    : "-";
+
+
+            const precio =
+                producto.precioVenta != null
+                    ? Number(producto.precioVenta)
+                        .toLocaleString(
+                            "es-CO",
+                            {
+                                style: "currency",
+                                currency: "COP"
+                            }
+                        )
+                    : "$0";
+
+
+            const estado =
+                producto.estado
+                    ? `
+                        <span class="status status-active">
+                            Activo
+                        </span>
+                      `
+                    : `
+                        <span class="status status-inactive">
+                            Inactivo
+                        </span>
+                      `;
+
+
+            table.innerHTML += `
+
+                <tr>
+
+                    <td>
+                        ${producto.codigo ?? ""}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ${producto.nombre ?? ""}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${categoria}
+                    </td>
+
+                    <td>
+                        ${marca}
+                    </td>
+
+                    <td>
+                        ${precio}
+                    </td>
+
+                    <td>
+                        ${estado}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="btn btn-edit"
+                            onclick="editarProducto(${producto.id})"
+                        >
+                            Editar
+                        </button>
+
+                        <button
+                            class="btn btn-delete"
+                            onclick="eliminarProducto(${producto.id})"
+                        >
+                            Eliminar
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        });
+
+    }
+
+
+    function filtrarProductos() {
+
+        const texto =
+            document
+                .getElementById("searchInput")
+                .value
+                .toLowerCase()
+                .trim();
+
+
+        const filtrados =
+            productos.filter(producto => {
+
+                const codigo =
+                    producto.codigo
+                        ? producto.codigo.toLowerCase()
+                        : "";
+
+
+                const nombre =
+                    producto.nombre
+                        ? producto.nombre.toLowerCase()
+                        : "";
+
+
+                return codigo.includes(texto)
+                    || nombre.includes(texto);
+
+            });
+
+
+        mostrarProductos(filtrados);
+
+    }
+
+
+    function abrirModal(producto = null) {
+
+        document
+            .getElementById("modal")
+            .classList.add("show");
+
+
+        if (producto) {
+
+            document
+                .getElementById("modalTitle")
+                .textContent =
+                "Editar producto";
+
+
+            document
+                .getElementById("productoId")
+                .value =
+                producto.id;
+
+
+            document
+                .getElementById("codigo")
+                .value =
+                producto.codigo ?? "";
+
+
+            document
+                .getElementById("nombre")
+                .value =
+                producto.nombre ?? "";
+
+
+            document
+                .getElementById("categoria")
+                .value =
+                producto.categoria
+                    ? producto.categoria.id
+                    : "";
+
+
+            document
+                .getElementById("marca")
+                .value =
+                producto.marca
+                    ? producto.marca.id
+                    : "";
+
+
+            document
+                .getElementById("referencia")
+                .value =
+                producto.referencia ?? "";
+
+
+            document
+                .getElementById("unidadMedida")
+                .value =
+                producto.unidadMedida ?? "UNIDAD";
+
+
+            document
+                .getElementById("precioCompra")
+                .value =
+                producto.precioCompra ?? 0;
+
+
+            document
+                .getElementById("precioVenta")
+                .value =
+                producto.precioVenta ?? 0;
+
+
+            document
+                .getElementById("stockMinimo")
+                .value =
+                producto.stockMinimo ?? 0;
+
+
+            document
+                .getElementById("stockMaximo")
+                .value =
+                producto.stockMaximo ?? 0;
+
+
+            document
+                .getElementById("estado")
+                .value =
+                producto.estado
+                    ? "true"
+                    : "false";
+
+
+            document
+                .getElementById("descripcion")
+                .value =
+                producto.descripcion ?? "";
+
+
+        } else {
+
+            document
+                .getElementById("modalTitle")
+                .textContent =
+                "Nuevo producto";
+
+
+            document
+                .getElementById("productoForm")
+                .reset();
+
+
+            document
+                .getElementById("productoId")
+                .value = "";
+
+
+            document
+                .getElementById("unidadMedida")
+                .value = "UNIDAD";
+
+
+            document
+                .getElementById("estado")
+                .value = "true";
+
+        }
+
+    }
+
+
+    function cerrarModal() {
+
+        document
+            .getElementById("modal")
+            .classList.remove("show");
+
+    }
+
+
+    function editarProducto(id) {
+
+        const producto =
+            productos.find(
+                p => p.id === id
+            );
+
+
+        if (producto) {
+
+            abrirModal(producto);
+
+        }
+
+    }
+
+
+    document
+        .getElementById("productoForm")
+        .addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                const id =
+                    document
+                        .getElementById("productoId")
+                        .value;
+
+
+                const categoriaId =
+                    document
+                        .getElementById("categoria")
+                        .value;
+
+
+                const marcaId =
+                    document
+                        .getElementById("marca")
+                        .value;
+
+
+                const producto = {
+
+                    codigo:
+                        document
+                            .getElementById("codigo")
+                            .value
+                            .trim(),
+
+
+                    nombre:
+                        document
+                            .getElementById("nombre")
+                            .value
+                            .trim(),
+
+
+                    descripcion:
+                        document
+                            .getElementById("descripcion")
+                            .value
+                            .trim(),
+
+
+                    categoria: {
+                        id: Number(categoriaId)
+                    },
+
+
+                    marca: marcaId
+                        ? {
+                            id: Number(marcaId)
+                        }
+                        : null,
+
+
+                    referencia:
+                        document
+                            .getElementById("referencia")
+                            .value
+                            .trim(),
+
+
+                    precioCompra:
+                        Number(
+                            document
+                                .getElementById("precioCompra")
+                                .value
+                        ),
+
+
+                    precioVenta:
+                        Number(
+                            document
+                                .getElementById("precioVenta")
+                                .value
+                        ),
+
+
+                    stockMinimo:
+                        Number(
+                            document
+                                .getElementById("stockMinimo")
+                                .value
+                        ),
+
+
+                    stockMaximo:
+                        Number(
+                            document
+                                .getElementById("stockMaximo")
+                                .value
+                        ),
+
+
+                    unidadMedida:
+                        document
+                            .getElementById("unidadMedida")
+                            .value
+                            .trim(),
+
+
+                    estado:
+                        document
+                            .getElementById("estado")
+                            .value === "true"
+
+                };
+
+
+                try {
+
+                    const url =
+                        id
+                            ? `/api/productos/${id}`
+                            : "/api/productos";
+
+
+                    const method =
+                        id
+                            ? "PUT"
+                            : "POST";
+
+
+                    const response =
+                        await fetch(
+                            url,
+                            {
+                                method: method,
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify(producto)
+                            }
+                        );
+
+
+                    if (!response.ok) {
+
+                        const texto =
+                            await response.text();
+
+
+                        throw new Error(
+                            texto ||
+                            "No se pudo guardar el producto."
+                        );
+
+                    }
+
+
+                    cerrarModal();
+
+                    await cargarProductos();
+
+
+                    mostrarMensaje(
+                        id
+                            ? "Producto actualizado correctamente."
+                            : "Producto creado correctamente.",
+                        "success"
+                    );
+
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        error.message,
+                        "error"
+                    );
+
+                }
+
+            }
+        );
+
+
+    async function eliminarProducto(id) {
+
+        const producto =
+            productos.find(
+                p => p.id === id
+            );
+
+
+        if (!producto) {
+            return;
+        }
+
+
+        const confirmar =
+            confirm(
+                `¿Desea eliminar el producto "${producto.nombre}"?`
+            );
+
+
+        if (!confirmar) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/productos/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                const texto =
+                    await response.text();
+
+
+                throw new Error(
+                    texto ||
+                    "No se pudo eliminar el producto."
+                );
+
+            }
+
+
+            await cargarProductos();
+
+
+            mostrarMensaje(
+                "Producto eliminado correctamente.",
+                "success"
+            );
+
+
+        } catch (error) {
+
+            mostrarMensaje(
+                error.message,
+                "error"
+            );
+
+        }
+
+    }
+
+
+    function mostrarMensaje(texto, tipo) {
+
+        const message =
+            document.getElementById("message");
+
+
+        message.textContent =
+            texto;
+
+
+        message.className =
+            `message ${tipo}`;
+
+
+        setTimeout(() => {
+
+            message.className =
+                "message";
+
+        }, 4000);
+
+    }
+
+</script>
+
+</body>
+
+</html>

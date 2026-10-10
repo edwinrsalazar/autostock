@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Inventario</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- =========================
+         BARRA LATERAL
+         ========================= -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html" class="active">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+            <a href="/logout" class="logout">
+                🚪 Cerrar sesión
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+         ========================= -->
+    <main class="content">
+
+        <!-- ENCABEZADO -->
+        <div class="top">
+
+            <div>
+                <h1>Inventario</h1>
+
+                <div class="subtitle">
+                    Existencias actuales de los repuestos registrados.
+                </div>
+            </div>
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <!-- MENSAJES -->
+        <div id="message" class="message"></div>
+
+
+        <!-- BARRA DE HERRAMIENTAS -->
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar por código o nombre del producto..."
+            >
+
+            <button
+                    id="btnNuevo"
+                    class="btn-primary">
+                + Registrar inventario
+            </button>
+
+        </section>
+
+
+        <!-- TABLA -->
+        <section class="table-card">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Ubicación</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+                </thead>
+
+                <tbody id="tabla">
+
+                <tr>
+                    <td colspan="6" class="empty">
+                        Cargando inventario...
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     MODAL INVENTARIO
+     ========================= -->
+<div id="modal" class="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-head">
+
+            <h2 id="titulo">
+                Registrar inventario
+            </h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()">
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="form">
+
+            <input
+                    type="hidden"
+                    id="id"
+            >
+
+
+            <div class="form-group">
+
+                <label for="producto">
+                    Producto *
+                </label>
+
+                <select
+                        id="producto"
+                        required>
+
+                    <option value="">
+                        Seleccione un producto...
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="cantidad">
+                    Cantidad *
+                </label>
+
+                <input
+                        id="cantidad"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="0"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="ubicacion">
+                    Ubicación
+                </label>
+
+                <input
+                        id="ubicacion"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Ej.: Estante A-01"
+                >
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                        type="button"
+                        class="btn-cancel"
+                        onclick="cerrarModal()">
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn-primary">
+                    Guardar inventario
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const API = '/api/inventario';
+
+    const PRODUCTOS = '/api/productos';
+
+    let inventarios = [];
+
+    let productos = [];
+
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        async () => {
+
+            document
+                .getElementById('btnNuevo')
+                .addEventListener(
+                    'click',
+                    abrirNuevo
+                );
+
+
+            document
+                .getElementById('buscar')
+                .addEventListener(
+                    'input',
+                    renderizar
+                );
+
+
+            document
+                .getElementById('form')
+                .addEventListener(
+                    'submit',
+                    e => {
+                        e.preventDefault();
+                        guardar();
+                    }
+                );
+
+
+            await cargarProductos();
+
+            await cargarInventario();
+
+        }
+    );
+
+
+    async function cargarProductos() {
+
+        try {
+
+            const r = await fetch(PRODUCTOS);
+
+            if (!r.ok) {
+                throw new Error();
+            }
+
+
+            productos = await r.json();
+
+
+            const select =
+                document.getElementById('producto');
+
+
+            select.innerHTML =
+                '<option value="">Seleccione un producto...</option>' +
+
+                productos
+                    .map(
+                        p =>
+                            `<option value="${p.id}">
+                                ${esc(p.codigo)} - ${esc(p.nombre)}
+                            </option>`
+                    )
+                    .join('');
+
+        } catch (e) {
+
+            mostrar(
+                'No fue posible cargar los productos.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    async function cargarInventario() {
+
+        try {
+
+            const r = await fetch(API);
+
+            if (!r.ok) {
+                throw new Error();
+            }
+
+
+            inventarios = await r.json();
+
+            renderizar();
+
+        } catch (e) {
+
+            document.getElementById('tabla').innerHTML =
+                '<tr>' +
+                '<td colspan="6" class="empty">' +
+                'No fue posible cargar el inventario.' +
+                '</td>' +
+                '</tr>';
+
+
+            mostrar(
+                'No fue posible cargar el inventario.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    function renderizar() {
+
+        const texto =
+            document
+                .getElementById('buscar')
+                .value
+                .trim()
+                .toLowerCase();
+
+
+        const filtrados =
+            inventarios.filter(i => {
+
+                const p = i.producto || {};
+
+
+                return (
+
+                    (p.codigo || '')
+                        .toLowerCase()
+                        .includes(texto)
+
+                    ||
+
+                    (p.nombre || '')
+                        .toLowerCase()
+                        .includes(texto)
+
+                );
+
+            });
+
+
+        const tbody =
+            document.getElementById('tabla');
+
+
+        if (!filtrados.length) {
+
+            tbody.innerHTML =
+                '<tr>' +
+                '<td colspan="6" class="empty">' +
+                'No hay registros de inventario.' +
+                '</td>' +
+                '</tr>';
+
+            return;
+
+        }
+
+
+        tbody.innerHTML =
+            filtrados
+                .map(i => {
+
+                    const p =
+                        i.producto || {};
+
+
+                    const cantidad =
+                        Number(i.cantidad || 0);
+
+
+                    let clase = 'stock-ok';
+
+
+                    if (cantidad === 0) {
+
+                        clase = 'stock-low';
+
+                    } else if (
+                        p.stockMinimo != null &&
+                        cantidad < Number(p.stockMinimo)
+                    ) {
+
+                        clase = 'stock-low';
+
+                    } else if (
+                        p.stockMaximo != null &&
+                        cantidad > Number(p.stockMaximo)
+                    ) {
+
+                        clase = 'stock-high';
+
+                    }
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    ${esc(p.codigo || '')}
+                                </strong>
+                            </td>
+
+                            <td>
+                                ${esc(p.nombre || '')}
+                            </td>
+
+                            <td class="${clase}">
+                                ${cantidad}
+                            </td>
+
+                            <td>
+                                ${esc(
+                                    i.ubicacion ||
+                                    'Sin ubicación'
+                                )}
+                            </td>
+
+                            <td>
+
+                                <span
+                                    class="status ${
+                                        p.estado === false
+                                            ? 'inactive'
+                                            : 'active'
+                                    }">
+
+                                    ${
+                                        p.estado === false
+                                            ? 'Inactivo'
+                                            : 'Activo'
+                                    }
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <button
+                                    class="btn-edit"
+                                    onclick="editar(${i.id})">
+                                    Editar
+                                </button>
+
+                                <button
+                                    class="btn-delete"
+                                    onclick="eliminar(${i.id})">
+                                    Eliminar
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                })
+                .join('');
+
+    }
+
+
+    function abrirNuevo() {
+
+        document
+            .getElementById('titulo')
+            .textContent =
+                'Registrar inventario';
+
+
+        document
+            .getElementById('id')
+            .value = '';
+
+
+        document
+            .getElementById('producto')
+            .value = '';
+
+
+        document
+            .getElementById('producto')
+            .disabled = false;
+
+
+        document
+            .getElementById('cantidad')
+            .value = '0';
+
+
+        document
+            .getElementById('ubicacion')
+            .value = '';
+
+
+        document
+            .getElementById('modal')
+            .classList
+            .add('show');
+
+    }
+
+
+    function editar(id) {
+
+        const i =
+            inventarios.find(
+                x => x.id === id
+            );
+
+
+        if (!i) {
+            return;
+        }
+
+
+        document
+            .getElementById('titulo')
+            .textContent =
+                'Editar inventario';
+
+
+        document
+            .getElementById('id')
+            .value = i.id;
+
+
+        document
+            .getElementById('producto')
+            .value =
+                i.producto?.id || '';
+
+
+        document
+            .getElementById('producto')
+            .disabled = true;
+
+
+        document
+            .getElementById('cantidad')
+            .value =
+                i.cantidad ?? 0;
+
+
+        document
+            .getElementById('ubicacion')
+            .value =
+                i.ubicacion || '';
+
+
+        document
+            .getElementById('modal')
+            .classList
+            .add('show');
+
+    }
+
+
+    function cerrarModal() {
+
+        document
+            .getElementById('modal')
+            .classList
+            .remove('show');
+
+
+        document
+            .getElementById('producto')
+            .disabled = false;
+
+    }
+
+
+    async function guardar() {
+
+        const id =
+            document
+                .getElementById('id')
+                .value;
+
+
+        const productoId =
+            document
+                .getElementById('producto')
+                .value;
+
+
+        const cantidad =
+            Number(
+                document
+                    .getElementById('cantidad')
+                    .value
+            );
+
+
+        const ubicacion =
+            document
+                .getElementById('ubicacion')
+                .value
+                .trim();
+
+
+        if (!productoId) {
+
+            mostrar(
+                'Debe seleccionar un producto.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (cantidad < 0) {
+
+            mostrar(
+                'La cantidad no puede ser negativa.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        const producto =
+            productos.find(
+                p =>
+                    String(p.id) ===
+                    String(productoId)
+            );
+
+
+        const datos = {
+
+            producto: producto,
+
+            cantidad: cantidad,
+
+            ubicacion:
+                ubicacion || null
+
+        };
+
+
+        try {
+
+            const r =
+                await fetch(
+                    id
+                        ? `${API}/${id}`
+                        : API,
+                    {
+                        method:
+                            id
+                                ? 'PUT'
+                                : 'POST',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body:
+                            JSON.stringify(datos)
+                    }
+                );
+
+
+            if (!r.ok) {
+
+                const t =
+                    await r.text();
+
+
+                throw new Error(
+                    t ||
+                    'No fue posible guardar el inventario.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrar(
+                id
+                    ? 'Inventario actualizado correctamente.'
+                    : 'Inventario registrado correctamente.',
+                'success'
+            );
+
+
+            await cargarInventario();
+
+        } catch (e) {
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    async function eliminar(id) {
+
+        const i =
+            inventarios.find(
+                x => x.id === id
+            );
+
+
+        if (!i) {
+            return;
+        }
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar el registro de inventario de "${i.producto?.nombre || 'este producto'}"?`
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const r =
+                await fetch(
+                    `${API}/${id}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+
+            if (!r.ok) {
+
+                const t =
+                    await r.text();
+
+
+                throw new Error(
+                    t ||
+                    'No fue posible eliminar el registro.'
+                );
+
+            }
+
+
+            mostrar(
+                'Registro de inventario eliminado correctamente.',
+                'success'
+            );
+
+
+            await cargarInventario();
+
+        } catch (e) {
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    function mostrar(texto, tipo) {
+
+        const el =
+            document.getElementById('message');
+
+
+        el.textContent = texto;
+
+        el.className =
+            `message ${tipo}`;
+
+
+        setTimeout(
+            () => {
+
+                el.className =
+                    'message';
+
+                el.textContent =
+                    '';
+
+            },
+            3500
+        );
+
+    }
+
+
+    function esc(v) {
+
+        return String(v)
+
+            .replaceAll(
+                '&',
+                '&amp;'
+            )
+
+            .replaceAll(
+                '<',
+                '&lt;'
+            )
+
+            .replaceAll(
+                '>',
+                '&gt;'
+            )
+
+            .replaceAll(
+                '"',
+                '&quot;'
+            )
+
+            .replaceAll(
+                "'",
+                '&#039;'
+            );
+
+    }
+
+
+    document
+        .getElementById('modal')
+        .addEventListener(
+            'click',
+            e => {
+
+                if (
+                    e.target.id === 'modal'
+                ) {
+
+                    cerrarModal();
+
+                }
+
+            }
+        );
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Marcas</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- =========================
+         BARRA LATERAL
+    ========================== -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html" class="active">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+        </nav>
+
+        <div class="logout-container">
+            <a href="/logout">
+                🚪 Cerrar sesión
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+    ========================== -->
+    <main class="content">
+
+        <!-- ENCABEZADO -->
+        <div class="top">
+
+            <div>
+                <h1>Marcas</h1>
+
+                <div class="subtitle">
+                    Marcas de repuestos registradas en el sistema.
+                </div>
+            </div>
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <!-- MENSAJES -->
+        <div id="message" class="message"></div>
+
+
+        <!-- BARRA DE HERRAMIENTAS -->
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar marca..."
+            >
+
+            <button
+                    id="btnNuevaMarca"
+                    class="btn-primary"
+                    type="button"
+            >
+                + Nueva marca
+            </button>
+
+        </section>
+
+
+        <!-- TABLA -->
+        <section class="table-card">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+
+                <tbody id="tablaMarcas">
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        Cargando marcas...
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     MODAL MARCA
+========================== -->
+<div id="modal" class="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-head">
+
+            <h2 id="tituloModal">
+                Nueva marca
+            </h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="formMarca">
+
+            <input
+                    type="hidden"
+                    id="marcaId"
+            >
+
+
+            <div class="form-group">
+
+                <label for="nombre">
+                    Nombre *
+                </label>
+
+                <input
+                        id="nombre"
+                        type="text"
+                        maxlength="100"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="descripcion">
+                    Descripción
+                </label>
+
+                <textarea
+                        id="descripcion"
+                        maxlength="255"
+                        placeholder="Descripción de la marca"
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="estado">
+                    Estado
+                </label>
+
+                <select id="estado">
+
+                    <option value="true">
+                        Activa
+                    </option>
+
+                    <option value="false">
+                        Inactiva
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                        type="button"
+                        class="btn-cancel"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn-primary"
+                >
+                    Guardar marca
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const API = '/api/marcas';
+
+    let marcas = [];
+
+
+    /* =========================
+       INICIO
+    ========================== */
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        cargarMarcas();
+
+        document
+            .getElementById('btnNuevaMarca')
+            .addEventListener('click', abrirNuevaMarca);
+
+        document
+            .getElementById('buscar')
+            .addEventListener('input', renderizarMarcas);
+
+        document
+            .getElementById('formMarca')
+            .addEventListener('submit', async (event) => {
+
+                event.preventDefault();
+
+                await guardarMarca();
+
+            });
+
+    });
+
+
+    /* =========================
+       CARGAR MARCAS
+    ========================== */
+
+    async function cargarMarcas() {
+
+        try {
+
+            const response = await fetch(API);
+
+            if (!response.ok) {
+                throw new Error(
+                    'No se pudieron cargar las marcas.'
+                );
+            }
+
+            marcas = await response.json();
+
+            renderizarMarcas();
+
+        } catch (error) {
+
+            document.getElementById('tablaMarcas').innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty">
+                        No fue posible cargar las marcas.
+                    </td>
+                </tr>
+            `;
+
+            mostrarMensaje(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       MOSTRAR MARCAS
+    ========================== */
+
+    function renderizarMarcas() {
+
+        const texto = document
+            .getElementById('buscar')
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const filtradas = marcas.filter(marca =>
+
+            String(marca.nombre || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(marca.descripcion || '')
+                .toLowerCase()
+                .includes(texto)
+
+        );
+
+
+        const tbody =
+            document.getElementById('tablaMarcas');
+
+
+        if (filtradas.length === 0) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty">
+                        No hay marcas registradas.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+
+        tbody.innerHTML = filtradas.map(marca => `
+
+            <tr>
+
+                <td>
+                    <strong>
+                        ${escaparHTML(marca.nombre)}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escaparHTML(marca.descripcion || '')}
+                </td>
+
+                <td>
+
+                    <span class="status ${marca.estado ? 'active' : 'inactive'}">
+
+                        ${marca.estado ? 'Activa' : 'Inactiva'}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn-edit"
+                        onclick="editarMarca(${marca.id})"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="btn-delete"
+                        onclick="eliminarMarca(${marca.id})"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join('');
+
+    }
+
+
+    /* =========================
+       NUEVA MARCA
+    ========================== */
+
+    function abrirNuevaMarca() {
+
+        document.getElementById('tituloModal')
+            .textContent = 'Nueva marca';
+
+        document.getElementById('marcaId')
+            .value = '';
+
+        document.getElementById('nombre')
+            .value = '';
+
+        document.getElementById('descripcion')
+            .value = '';
+
+        document.getElementById('estado')
+            .value = 'true';
+
+        document.getElementById('modal')
+            .classList.add('show');
+
+        document.getElementById('nombre')
+            .focus();
+
+    }
+
+
+    /* =========================
+       EDITAR MARCA
+    ========================== */
+
+    function editarMarca(id) {
+
+        const marca = marcas.find(
+            m => m.id === id
+        );
+
+        if (!marca) {
+            return;
+        }
+
+
+        document.getElementById('tituloModal')
+            .textContent = 'Editar marca';
+
+        document.getElementById('marcaId')
+            .value = marca.id;
+
+        document.getElementById('nombre')
+            .value = marca.nombre || '';
+
+        document.getElementById('descripcion')
+            .value = marca.descripcion || '';
+
+        document.getElementById('estado')
+            .value = String(
+                marca.estado !== false
+            );
+
+        document.getElementById('modal')
+            .classList.add('show');
+
+        document.getElementById('nombre')
+            .focus();
+
+    }
+
+
+    /* =========================
+       CERRAR MODAL
+    ========================== */
+
+    function cerrarModal() {
+
+        document.getElementById('modal')
+            .classList.remove('show');
+
+    }
+
+
+    /* =========================
+       GUARDAR MARCA
+    ========================== */
+
+    async function guardarMarca() {
+
+        const id =
+            document.getElementById('marcaId').value;
+
+
+        const nombre =
+            document.getElementById('nombre')
+                .value
+                .trim();
+
+
+        const descripcion =
+            document.getElementById('descripcion')
+                .value
+                .trim();
+
+
+        const estado =
+            document.getElementById('estado')
+                .value === 'true';
+
+
+        if (!nombre) {
+
+            mostrarMensaje(
+                'El nombre de la marca es obligatorio.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        const datos = {
+            nombre,
+            descripcion,
+            estado
+        };
+
+
+        try {
+
+            const response = await fetch(
+                id ? `${API}/${id}` : API,
+                {
+                    method: id ? 'PUT' : 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body: JSON.stringify(datos)
+                }
+            );
+
+
+            if (!response.ok) {
+
+                const texto =
+                    await response.text();
+
+                throw new Error(
+                    texto ||
+                    'No fue posible guardar la marca.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrarMensaje(
+                id
+                    ? 'Marca actualizada correctamente.'
+                    : 'Marca creada correctamente.',
+                'success'
+            );
+
+
+            await cargarMarcas();
+
+        } catch (error) {
+
+            mostrarMensaje(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       ELIMINAR MARCA
+    ========================== */
+
+    async function eliminarMarca(id) {
+
+        const marca = marcas.find(
+            m => m.id === id
+        );
+
+
+        if (!marca) {
+            return;
+        }
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar la marca "${marca.nombre}"?`
+            )
+        ) {
+            return;
+        }
+
+
+        try {
+
+            const response = await fetch(
+                `${API}/${id}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+
+            if (!response.ok) {
+
+                const texto =
+                    await response.text();
+
+                throw new Error(
+                    texto ||
+                    'No fue posible eliminar la marca.'
+                );
+
+            }
+
+
+            mostrarMensaje(
+                'Marca eliminada correctamente.',
+                'success'
+            );
+
+
+            await cargarMarcas();
+
+        } catch (error) {
+
+            mostrarMensaje(
+                'No se pudo eliminar la marca. ' +
+                'Si está asociada a productos, ' +
+                'primero debemos manejar esa relación.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       MENSAJES
+    ========================== */
+
+    function mostrarMensaje(texto, tipo) {
+
+        const elemento =
+            document.getElementById('message');
+
+
+        elemento.textContent = texto;
+
+        elemento.className =
+            `message ${tipo}`;
+
+
+        setTimeout(() => {
+
+            elemento.className = 'message';
+
+            elemento.textContent = '';
+
+        }, 3500);
+
+    }
+
+
+    /* =========================
+       ESCAPAR HTML
+    ========================== */
+
+    function escaparHTML(valor) {
+
+        return String(valor)
+
+            .replaceAll(
+                '&',
+                '&amp;'
+            )
+
+            .replaceAll(
+                '<',
+                '&lt;'
+            )
+
+            .replaceAll(
+                '>',
+                '&gt;'
+            )
+
+            .replaceAll(
+                '"',
+                '&quot;'
+            )
+
+            .replaceAll(
+                "'",
+                '&#039;'
+            );
+
+    }
+
+
+    /* =========================
+       CERRAR AL HACER CLIC FUERA
+    ========================== */
+
+    document
+        .getElementById('modal')
+        .addEventListener('click', (event) => {
+
+            if (
+                event.target.id === 'modal'
+            ) {
+                cerrarModal();
+            }
+
+        });
+
+</script>
+
+</body>
+</html>

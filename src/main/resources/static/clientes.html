@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Clientes</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- ==================== SIDEBAR ==================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html" class="active">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+            <a href="/logout" class="logout">
+                🚪 Cerrar sesión
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+
+    <main class="content">
+
+        <!-- ENCABEZADO -->
+
+        <div class="top">
+
+            <div>
+
+                <h1>Clientes</h1>
+
+                <div class="subtitle">
+                    Clientes registrados para las ventas de AutoStock.
+                </div>
+
+            </div>
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <!-- MENSAJE GENERAL -->
+
+        <div id="pageMessage" class="message"></div>
+
+
+        <!-- BARRA DE HERRAMIENTAS -->
+
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar por documento, nombre, teléfono o ciudad..."
+            >
+
+            <button
+                    id="btnNuevo"
+                    class="btn btn-primary"
+                    type="button"
+            >
+                + Nuevo cliente
+            </button>
+
+        </section>
+
+
+        <!-- TABLA -->
+
+        <section class="table-card">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Documento</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Ciudad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+                </thead>
+
+                <tbody id="tabla">
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        Cargando clientes...
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ==================== MODAL ==================== -->
+
+<div id="modal" class="modal">
+
+    <div class="modal-box">
+
+        <!-- CABECERA DEL MODAL -->
+
+        <div class="modal-head">
+
+            <h2 id="titulo">
+                Nuevo cliente
+            </h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <!-- MENSAJE DEL MODAL -->
+
+        <div id="modalMessage" class="message"></div>
+
+
+        <!-- FORMULARIO -->
+
+        <form id="form">
+
+            <input
+                    type="hidden"
+                    id="id"
+            >
+
+
+            <div class="form-grid">
+
+                <!-- TIPO DOCUMENTO -->
+
+                <div class="form-group">
+
+                    <label for="tipoDocumento">
+                        Tipo de documento *
+                    </label>
+
+                    <select id="tipoDocumento">
+
+                        <option value="CC">
+                            Cédula de ciudadanía
+                        </option>
+
+                        <option value="CE">
+                            Cédula de extranjería
+                        </option>
+
+                        <option value="NIT">
+                            NIT
+                        </option>
+
+                        <option value="TI">
+                            Tarjeta de identidad
+                        </option>
+
+                        <option value="PAS">
+                            Pasaporte
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- DOCUMENTO -->
+
+                <div class="form-group">
+
+                    <label for="documento">
+                        Documento *
+                    </label>
+
+                    <input
+                            id="documento"
+                            type="text"
+                            maxlength="30"
+                            required
+                    >
+
+                </div>
+
+
+                <!-- NOMBRES -->
+
+                <div class="form-group">
+
+                    <label for="nombres">
+                        Nombres *
+                    </label>
+
+                    <input
+                            id="nombres"
+                            type="text"
+                            maxlength="100"
+                            required
+                    >
+
+                </div>
+
+
+                <!-- APELLIDOS -->
+
+                <div class="form-group">
+
+                    <label for="apellidos">
+                        Apellidos
+                    </label>
+
+                    <input
+                            id="apellidos"
+                            type="text"
+                            maxlength="100"
+                    >
+
+                </div>
+
+
+                <!-- TELÉFONO -->
+
+                <div class="form-group">
+
+                    <label for="telefono">
+                        Teléfono
+                    </label>
+
+                    <input
+                            id="telefono"
+                            type="text"
+                            maxlength="30"
+                    >
+
+                </div>
+
+
+                <!-- CORREO -->
+
+                <div class="form-group">
+
+                    <label for="correo">
+                        Correo
+                    </label>
+
+                    <input
+                            id="correo"
+                            type="email"
+                            maxlength="150"
+                    >
+
+                </div>
+
+
+                <!-- DIRECCIÓN -->
+
+                <div class="form-group">
+
+                    <label for="direccion">
+                        Dirección
+                    </label>
+
+                    <input
+                            id="direccion"
+                            type="text"
+                            maxlength="200"
+                    >
+
+                </div>
+
+
+                <!-- CIUDAD -->
+
+                <div class="form-group">
+
+                    <label for="ciudad">
+                        Ciudad
+                    </label>
+
+                    <input
+                            id="ciudad"
+                            type="text"
+                            maxlength="100"
+                    >
+
+                </div>
+
+
+                <!-- ESTADO -->
+
+                <div class="form-group">
+
+                    <label for="estado">
+                        Estado
+                    </label>
+
+                    <select id="estado">
+
+                        <option value="true">
+                            Activo
+                        </option>
+
+                        <option value="false">
+                            Inactivo
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+
+            <div class="form-actions">
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn btn-primary"
+                >
+                    Guardar cliente
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ==================== JAVASCRIPT ==================== -->
+
+<script>
+
+    const API = '/api/clientes';
+
+    let clientes = [];
+
+
+    /* ==================== INICIO ==================== */
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        document
+            .getElementById('btnNuevo')
+            .addEventListener('click', abrirNuevo);
+
+        document
+            .getElementById('buscar')
+            .addEventListener('input', renderizar);
+
+        document
+            .getElementById('form')
+            .addEventListener('submit', e => {
+
+                e.preventDefault();
+
+                guardar();
+
+            });
+
+        await cargar();
+
+    });
+
+
+    /* ==================== CARGAR CLIENTES ==================== */
+
+    async function cargar() {
+
+        try {
+
+            const r = await fetch(API);
+
+            if (!r.ok) {
+                throw new Error(
+                    'No fue posible cargar los clientes.'
+                );
+            }
+
+            clientes = await r.json();
+
+            renderizar();
+
+        } catch (e) {
+
+            document.getElementById('tabla').innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No fue posible cargar los clientes.
+                    </td>
+                </tr>
+            `;
+
+            mostrarPagina(e.message, 'error');
+
+        }
+
+    }
+
+
+    /* ==================== RENDERIZAR ==================== */
+
+    function renderizar() {
+
+        const texto = document
+            .getElementById('buscar')
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const lista = clientes.filter(c =>
+
+            String(c.documento || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(c.nombres || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(c.apellidos || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(c.telefono || '')
+                .toLowerCase()
+                .includes(texto)
+
+            ||
+
+            String(c.ciudad || '')
+                .toLowerCase()
+                .includes(texto)
+
+        );
+
+
+        const tbody = document.getElementById('tabla');
+
+
+        if (!lista.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No hay clientes registrados.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML = lista.map(c => `
+
+            <tr>
+
+                <td>
+                    <strong>
+                        ${esc(c.tipoDocumento || 'CC')}
+                        ${esc(c.documento || '')}
+                    </strong>
+                </td>
+
+                <td>
+                    ${esc(
+                        (c.nombres || '') +
+                        ' ' +
+                        (c.apellidos || '')
+                    )}
+                </td>
+
+                <td>
+                    ${esc(c.telefono || '')}
+                </td>
+
+                <td>
+                    ${esc(c.correo || '')}
+                </td>
+
+                <td>
+                    ${esc(c.ciudad || '')}
+                </td>
+
+                <td>
+
+                    <span class="status ${
+                        c.estado === false
+                            ? 'status-inactive'
+                            : 'status-active'
+                    }">
+
+                        ${
+                            c.estado === false
+                                ? 'Inactivo'
+                                : 'Activo'
+                        }
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-edit"
+                        onclick="editar(${c.id})"
+                        type="button"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="btn btn-delete"
+                        onclick="eliminar(${c.id})"
+                        type="button"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join('');
+
+    }
+
+
+    /* ==================== LIMPIAR FORMULARIO ==================== */
+
+    function limpiar() {
+
+        [
+            'id',
+            'documento',
+            'nombres',
+            'apellidos',
+            'telefono',
+            'correo',
+            'direccion',
+            'ciudad'
+        ].forEach(x => {
+
+            document.getElementById(x).value = '';
+
+        });
+
+
+        document.getElementById('tipoDocumento').value = 'CC';
+
+        document.getElementById('estado').value = 'true';
+
+    }
+
+
+    /* ==================== NUEVO CLIENTE ==================== */
+
+    function abrirNuevo() {
+
+        limpiar();
+
+        document.getElementById('titulo').textContent =
+            'Nuevo cliente';
+
+        limpiarMensajeModal();
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+        document
+            .getElementById('documento')
+            .focus();
+
+    }
+
+
+    /* ==================== EDITAR ==================== */
+
+    function editar(id) {
+
+        const c = clientes.find(x => x.id === id);
+
+        if (!c) {
+            return;
+        }
+
+
+        document.getElementById('titulo').textContent =
+            'Editar cliente';
+
+
+        document.getElementById('id').value =
+            c.id;
+
+
+        document.getElementById('tipoDocumento').value =
+            c.tipoDocumento || 'CC';
+
+
+        document.getElementById('documento').value =
+            c.documento || '';
+
+
+        document.getElementById('nombres').value =
+            c.nombres || '';
+
+
+        document.getElementById('apellidos').value =
+            c.apellidos || '';
+
+
+        document.getElementById('telefono').value =
+            c.telefono || '';
+
+
+        document.getElementById('correo').value =
+            c.correo || '';
+
+
+        document.getElementById('direccion').value =
+            c.direccion || '';
+
+
+        document.getElementById('ciudad').value =
+            c.ciudad || '';
+
+
+        document.getElementById('estado').value =
+            String(c.estado !== false);
+
+
+        limpiarMensajeModal();
+
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+
+        document
+            .getElementById('documento')
+            .focus();
+
+    }
+
+
+    /* ==================== CERRAR MODAL ==================== */
+
+    function cerrarModal() {
+
+        document
+            .getElementById('modal')
+            .classList.remove('show');
+
+        limpiarMensajeModal();
+
+    }
+
+
+    /* ==================== GUARDAR ==================== */
+
+    async function guardar() {
+
+        const id =
+            document.getElementById('id').value;
+
+
+        const datos = {
+
+            tipoDocumento:
+                document.getElementById('tipoDocumento').value,
+
+            documento:
+                document
+                    .getElementById('documento')
+                    .value
+                    .trim(),
+
+            nombres:
+                document
+                    .getElementById('nombres')
+                    .value
+                    .trim(),
+
+            apellidos:
+                document
+                    .getElementById('apellidos')
+                    .value
+                    .trim() || null,
+
+            telefono:
+                document
+                    .getElementById('telefono')
+                    .value
+                    .trim() || null,
+
+            correo:
+                document
+                    .getElementById('correo')
+                    .value
+                    .trim() || null,
+
+            direccion:
+                document
+                    .getElementById('direccion')
+                    .value
+                    .trim() || null,
+
+            ciudad:
+                document
+                    .getElementById('ciudad')
+                    .value
+                    .trim() || null,
+
+            estado:
+                document
+                    .getElementById('estado')
+                    .value === 'true'
+
+        };
+
+
+        /* VALIDACIÓN */
+
+        if (!datos.documento || !datos.nombres) {
+
+            mostrarModal(
+                'Documento y nombres son obligatorios.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const r = await fetch(
+                id
+                    ? `${API}/${id}`
+                    : API,
+                {
+                    method: id ? 'PUT' : 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body: JSON.stringify(datos)
+
+                }
+            );
+
+
+            if (!r.ok) {
+
+                const t = await r.text();
+
+                throw new Error(
+                    t ||
+                    'No fue posible guardar el cliente.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrarPagina(
+                id
+                    ? 'Cliente actualizado correctamente.'
+                    : 'Cliente creado correctamente.',
+                'success'
+            );
+
+
+            await cargar();
+
+        } catch (e) {
+
+            mostrarModal(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* ==================== ELIMINAR ==================== */
+
+    async function eliminar(id) {
+
+        const c =
+            clientes.find(x => x.id === id);
+
+
+        if (!c) {
+            return;
+        }
+
+
+        const nombre =
+            `${c.nombres || ''} ${c.apellidos || ''}`.trim();
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar al cliente "${nombre}"?`
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const r = await fetch(
+                `${API}/${id}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+
+            if (!r.ok) {
+
+                const t = await r.text();
+
+                throw new Error(
+                    t ||
+                    'No fue posible eliminar el cliente.'
+                );
+
+            }
+
+
+            mostrarPagina(
+                'Cliente eliminado correctamente.',
+                'success'
+            );
+
+
+            await cargar();
+
+        } catch (e) {
+
+            mostrarPagina(
+                'No se pudo eliminar el cliente. Si tiene ventas asociadas, posteriormente manejaremos esa relación.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* ==================== MENSAJE PÁGINA ==================== */
+
+    function mostrarPagina(texto, tipo) {
+
+        const elemento =
+            document.getElementById('pageMessage');
+
+
+        elemento.textContent = texto;
+
+        elemento.className =
+            `message ${tipo}`;
+
+
+        setTimeout(() => {
+
+            elemento.className = 'message';
+
+            elemento.textContent = '';
+
+        }, 3500);
+
+    }
+
+
+    /* ==================== MENSAJE MODAL ==================== */
+
+    function mostrarModal(texto, tipo) {
+
+        const elemento =
+            document.getElementById('modalMessage');
+
+
+        elemento.textContent = texto;
+
+        elemento.className =
+            `message ${tipo}`;
+
+
+        elemento.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
+
+
+        setTimeout(() => {
+
+            elemento.className = 'message';
+
+            elemento.textContent = '';
+
+        }, 3500);
+
+    }
+
+
+    function limpiarMensajeModal() {
+
+        const elemento =
+            document.getElementById('modalMessage');
+
+
+        elemento.className = 'message';
+
+        elemento.textContent = '';
+
+    }
+
+
+    /* ==================== ESCAPE HTML ==================== */
+
+    function esc(v) {
+
+        return String(v)
+
+            .replaceAll(
+                '&',
+                '&amp;'
+            )
+
+            .replaceAll(
+                '<',
+                '&lt;'
+            )
+
+            .replaceAll(
+                '>',
+                '&gt;'
+            )
+
+            .replaceAll(
+                '"',
+                '&quot;'
+            )
+
+            .replaceAll(
+                "'",
+                '&#039;'
+            );
+
+    }
+
+
+    /* ==================== CERRAR AL HACER CLICK AFUERA ==================== */
+
+    document
+        .getElementById('modal')
+        .addEventListener('click', e => {
+
+            if (e.target.id === 'modal') {
+
+                cerrarModal();
+
+            }
+
+        });
+
+</script>
+
+</body>
+</html>

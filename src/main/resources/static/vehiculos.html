@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Vehículos</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">AS</div>
+            <div>AutoStock</div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html" class="active">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+        </nav>
+
+        <a href="/logout" class="logout">
+            🚪 Cerrar sesión
+        </a>
+
+    </aside>
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+    ========================== -->
+    <main class="main">
+
+        <!-- ENCABEZADO -->
+        <header class="header">
+
+            <div>
+
+                <h1>Vehículos</h1>
+
+                <p>
+                    Aplicaciones vehiculares compatibles con los repuestos.
+                </p>
+
+            </div>
+
+            <div class="user">
+                Administrador
+            </div>
+
+        </header>
+
+
+        <!-- MENSAJE -->
+        <div id="message" class="message"></div>
+
+
+        <!-- BARRA DE HERRAMIENTAS -->
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar por marca, modelo, versión, motor o combustible..."
+            >
+
+            <button
+                    id="btnNueva"
+                    class="btn btn-primary"
+                    type="button"
+            >
+                + Nuevo vehículo
+            </button>
+
+        </section>
+
+
+        <!-- TABLA -->
+        <section class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Versión</th>
+                    <th>Años</th>
+                    <th>Motor</th>
+                    <th>Cilindraje</th>
+                    <th>Combustible</th>
+                    <th>Transmisión</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody id="tabla">
+
+                <tr>
+
+                    <td colspan="10" class="empty">
+                        Cargando vehículos...
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     MODAL
+========================== -->
+<div id="modal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="titulo">
+                Nuevo vehículo
+            </h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="form">
+
+            <input
+                    type="hidden"
+                    id="id"
+            >
+
+
+            <div class="form-grid">
+
+                <!-- MARCA -->
+                <div class="form-group">
+
+                    <label for="marca">
+                        Marca *
+                    </label>
+
+                    <select
+                            id="marca"
+                            required
+                    >
+
+                        <option value="">
+                            Seleccione una marca...
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- MODELO -->
+                <div class="form-group">
+
+                    <label for="modelo">
+                        Modelo *
+                    </label>
+
+                    <input
+                            id="modelo"
+                            type="text"
+                            maxlength="100"
+                            required
+                    >
+
+                </div>
+
+
+                <!-- VERSIÓN -->
+                <div class="form-group">
+
+                    <label for="version">
+                        Versión
+                    </label>
+
+                    <input
+                            id="version"
+                            type="text"
+                            maxlength="100"
+                    >
+
+                </div>
+
+
+                <!-- AÑO INICIO -->
+                <div class="form-group">
+
+                    <label for="anioInicio">
+                        Año inicio *
+                    </label>
+
+                    <input
+                            id="anioInicio"
+                            type="number"
+                            min="1900"
+                            max="2100"
+                            required
+                    >
+
+                </div>
+
+
+                <!-- AÑO FIN -->
+                <div class="form-group">
+
+                    <label for="anioFin">
+                        Año fin
+                    </label>
+
+                    <input
+                            id="anioFin"
+                            type="number"
+                            min="1900"
+                            max="2100"
+                    >
+
+                </div>
+
+
+                <!-- MOTOR -->
+                <div class="form-group">
+
+                    <label for="motor">
+                        Motor
+                    </label>
+
+                    <input
+                            id="motor"
+                            type="text"
+                            maxlength="100"
+                    >
+
+                </div>
+
+
+                <!-- CILINDRAJE -->
+                <div class="form-group">
+
+                    <label for="cilindraje">
+                        Cilindraje (L)
+                    </label>
+
+                    <input
+                            id="cilindraje"
+                            type="number"
+                            min="0"
+                            step="0.1"
+                    >
+
+                </div>
+
+
+                <!-- COMBUSTIBLE -->
+                <div class="form-group">
+
+                    <label for="combustible">
+                        Combustible
+                    </label>
+
+                    <select id="combustible">
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                        <option value="Gasolina">
+                            Gasolina
+                        </option>
+
+                        <option value="Diésel">
+                            Diésel
+                        </option>
+
+                        <option value="Híbrido">
+                            Híbrido
+                        </option>
+
+                        <option value="Eléctrico">
+                            Eléctrico
+                        </option>
+
+                        <option value="Gas">
+                            Gas
+                        </option>
+
+                        <option value="Otro">
+                            Otro
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TRANSMISIÓN -->
+                <div class="form-group">
+
+                    <label for="transmision">
+                        Transmisión
+                    </label>
+
+                    <select id="transmision">
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                        <option value="Manual">
+                            Manual
+                        </option>
+
+                        <option value="Automática">
+                            Automática
+                        </option>
+
+                        <option value="CVT">
+                            CVT
+                        </option>
+
+                        <option value="AMT">
+                            AMT
+                        </option>
+
+                        <option value="Otra">
+                            Otra
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- ESTADO -->
+                <div class="form-group">
+
+                    <label for="estado">
+                        Estado
+                    </label>
+
+                    <select id="estado">
+
+                        <option value="true">
+                            Activo
+                        </option>
+
+                        <option value="false">
+                            Inactivo
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+            <div class="modal-actions">
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn btn-primary"
+                >
+                    Guardar vehículo
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const API = '/api/vehiculos';
+    const MARCAS = '/api/marcas';
+
+    let vehiculos = [];
+    let marcas = [];
+
+
+    /* ==========================================
+       INICIO
+    ========================================== */
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        document
+            .getElementById('btnNueva')
+            .addEventListener('click', abrirNuevo);
+
+        document
+            .getElementById('buscar')
+            .addEventListener('input', renderizar);
+
+        document
+            .getElementById('form')
+            .addEventListener('submit', e => {
+                e.preventDefault();
+                guardar();
+            });
+
+        await cargarMarcas();
+        await cargarVehiculos();
+
+    });
+
+
+    /* ==========================================
+       CARGAR MARCAS
+    ========================================== */
+
+    async function cargarMarcas() {
+
+        try {
+
+            const respuesta = await fetch(MARCAS);
+
+            if (!respuesta.ok) {
+                throw new Error();
+            }
+
+            marcas = await respuesta.json();
+
+            const select =
+                document.getElementById('marca');
+
+            select.innerHTML =
+                '<option value="">Seleccione una marca...</option>' +
+
+                marcas
+                    .filter(m => m.estado !== false)
+                    .map(m => `
+                        <option value="${m.id}">
+                            ${esc(m.nombre)}
+                        </option>
+                    `)
+                    .join('');
+
+        } catch (error) {
+
+            mostrar(
+                'No fue posible cargar las marcas.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* ==========================================
+       CARGAR VEHÍCULOS
+    ========================================== */
+
+    async function cargarVehiculos() {
+
+        try {
+
+            const respuesta =
+                await fetch(API);
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    'No fue posible cargar los vehículos.'
+                );
+
+            }
+
+            vehiculos =
+                await respuesta.json();
+
+            renderizar();
+
+        } catch (error) {
+
+            document.getElementById('tabla').innerHTML = `
+                <tr>
+                    <td colspan="10" class="empty">
+                        No fue posible cargar los vehículos.
+                    </td>
+                </tr>
+            `;
+
+            mostrar(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* ==========================================
+       OBTENER NOMBRE DE MARCA
+    ========================================== */
+
+    function nombreMarca(vehiculo) {
+
+        return (
+
+            vehiculo.marca?.nombre ||
+
+            marcas.find(
+                marca =>
+                    marca.id === vehiculo.marca?.id
+            )?.nombre ||
+
+            ''
+
+        );
+
+    }
+
+
+    /* ==========================================
+       RENDERIZAR
+    ========================================== */
+
+    function renderizar() {
+
+        const texto =
+            document
+                .getElementById('buscar')
+                .value
+                .trim()
+                .toLowerCase();
+
+
+        const lista =
+            vehiculos.filter(vehiculo => {
+
+                const textoVehiculo = [
+
+                    nombreMarca(vehiculo),
+
+                    vehiculo.modelo,
+
+                    vehiculo.version,
+
+                    vehiculo.motor,
+
+                    vehiculo.combustible,
+
+                    vehiculo.transmision,
+
+                    vehiculo.anioInicio,
+
+                    vehiculo.anioFin
+
+                ]
+                    .filter(
+                        valor =>
+                            valor !== null &&
+                            valor !== undefined
+                    )
+                    .join(' ')
+                    .toLowerCase();
+
+
+                return textoVehiculo.includes(texto);
+
+            });
+
+
+        const tbody =
+            document.getElementById('tabla');
+
+
+        if (!lista.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="empty">
+                        No hay vehículos registrados.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML = lista.map(vehiculo => {
+
+            const anioInicio =
+                vehiculo.anioInicio ?? '';
+
+            const anioFin =
+                vehiculo.anioFin;
+
+
+            let anos = '';
+
+
+            if (anioInicio && anioFin) {
+
+                anos =
+                    `${esc(anioInicio)} - ${esc(anioFin)}`;
+
+            } else if (anioInicio) {
+
+                anos =
+                    `${esc(anioInicio)} - Actual`;
+
+            }
+
+
+            return `
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            ${esc(nombreMarca(vehiculo))}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${esc(vehiculo.modelo || '')}
+                    </td>
+
+                    <td>
+                        ${esc(vehiculo.version || '')}
+                    </td>
+
+                    <td>
+                        ${anos}
+                    </td>
+
+                    <td>
+                        ${esc(vehiculo.motor || '')}
+                    </td>
+
+                    <td>
+                        ${vehiculo.cilindraje ?? ''}
+                    </td>
+
+                    <td>
+                        ${esc(vehiculo.combustible || '')}
+                    </td>
+
+                    <td>
+                        ${esc(vehiculo.transmision || '')}
+                    </td>
+
+                    <td>
+
+                        <span class="status ${
+                            vehiculo.estado === false
+                                ? 'status-inactive'
+                                : 'status-active'
+                        }">
+
+                            ${
+                                vehiculo.estado === false
+                                    ? 'Inactivo'
+                                    : 'Activo'
+                            }
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="btn btn-edit"
+                            onclick="editar(${vehiculo.id})"
+                        >
+                            Editar
+                        </button>
+
+                        <button
+                            class="btn btn-delete"
+                            onclick="eliminar(${vehiculo.id})"
+                        >
+                            Eliminar
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join('');
+
+    }
+
+
+    /* ==========================================
+       LIMPIAR
+    ========================================== */
+
+    function limpiar() {
+
+        [
+            'id',
+            'modelo',
+            'version',
+            'anioInicio',
+            'anioFin',
+            'motor',
+            'cilindraje'
+        ].forEach(campo => {
+
+            document.getElementById(campo).value = '';
+
+        });
+
+
+        document.getElementById('marca').value = '';
+
+        document.getElementById('combustible').value = '';
+
+        document.getElementById('transmision').value = '';
+
+        document.getElementById('estado').value = 'true';
+
+    }
+
+
+    /* ==========================================
+       NUEVO
+    ========================================== */
+
+    function abrirNuevo() {
+
+        limpiar();
+
+        document.getElementById('titulo').textContent =
+            'Nuevo vehículo';
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+        document
+            .getElementById('marca')
+            .focus();
+
+    }
+
+
+    /* ==========================================
+       EDITAR
+    ========================================== */
+
+    function editar(id) {
+
+        const vehiculo =
+            vehiculos.find(
+                elemento => elemento.id === id
+            );
+
+
+        if (!vehiculo) {
+            return;
+        }
+
+
+        document.getElementById('titulo').textContent =
+            'Editar vehículo';
+
+
+        document.getElementById('id').value =
+            vehiculo.id;
+
+
+        document.getElementById('marca').value =
+            vehiculo.marca?.id || '';
+
+
+        document.getElementById('modelo').value =
+            vehiculo.modelo || '';
+
+
+        document.getElementById('version').value =
+            vehiculo.version || '';
+
+
+        document.getElementById('anioInicio').value =
+            vehiculo.anioInicio ?? '';
+
+
+        document.getElementById('anioFin').value =
+            vehiculo.anioFin ?? '';
+
+
+        document.getElementById('motor').value =
+            vehiculo.motor || '';
+
+
+        document.getElementById('cilindraje').value =
+            vehiculo.cilindraje ?? '';
+
+
+        document.getElementById('combustible').value =
+            vehiculo.combustible || '';
+
+
+        document.getElementById('transmision').value =
+            vehiculo.transmision || '';
+
+
+        document.getElementById('estado').value =
+            String(vehiculo.estado !== false);
+
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+    }
+
+
+    /* ==========================================
+       CERRAR MODAL
+    ========================================== */
+
+    function cerrarModal() {
+
+        document
+            .getElementById('modal')
+            .classList.remove('show');
+
+    }
+
+
+    /* ==========================================
+       GUARDAR
+    ========================================== */
+
+    async function guardar() {
+
+        const id =
+            document.getElementById('id').value;
+
+
+        const marcaId =
+            document.getElementById('marca').value;
+
+
+        const inicio =
+            Number(
+                document.getElementById('anioInicio').value
+            );
+
+
+        const fin =
+            document.getElementById('anioFin').value
+                ? Number(
+                    document.getElementById('anioFin').value
+                )
+                : null;
+
+
+        if (!marcaId) {
+
+            mostrar(
+                'Debe seleccionar una marca.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (!inicio) {
+
+            mostrar(
+                'El año de inicio es obligatorio.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (fin && fin < inicio) {
+
+            mostrar(
+                'El año fin no puede ser menor que el año inicio.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        const marca =
+            marcas.find(
+                elemento =>
+                    String(elemento.id) ===
+                    String(marcaId)
+            );
+
+
+        const datos = {
+
+            marca: marca,
+
+            modelo:
+                document
+                    .getElementById('modelo')
+                    .value
+                    .trim(),
+
+            version:
+                document
+                    .getElementById('version')
+                    .value
+                    .trim() || null,
+
+            anioInicio:
+                inicio,
+
+            anioFin:
+                fin,
+
+            motor:
+                document
+                    .getElementById('motor')
+                    .value
+                    .trim() || null,
+
+            cilindraje:
+                document
+                    .getElementById('cilindraje')
+                    .value
+                    ? Number(
+                        document
+                            .getElementById('cilindraje')
+                            .value
+                    )
+                    : null,
+
+            combustible:
+                document
+                    .getElementById('combustible')
+                    .value || null,
+
+            transmision:
+                document
+                    .getElementById('transmision')
+                    .value || null,
+
+            estado:
+                document
+                    .getElementById('estado')
+                    .value === 'true'
+
+        };
+
+
+        if (!datos.modelo) {
+
+            mostrar(
+                'El modelo es obligatorio.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const respuesta =
+                await fetch(
+                    id
+                        ? `${API}/${id}`
+                        : API,
+                    {
+
+                        method:
+                            id
+                                ? 'PUT'
+                                : 'POST',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body:
+                            JSON.stringify(datos)
+
+                    }
+                );
+
+
+            if (!respuesta.ok) {
+
+                const texto =
+                    await respuesta.text();
+
+                throw new Error(
+                    texto ||
+                    'No fue posible guardar el vehículo.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrar(
+                id
+                    ? 'Vehículo actualizado correctamente.'
+                    : 'Vehículo creado correctamente.',
+                'success'
+            );
+
+
+            await cargarVehiculos();
+
+        } catch (error) {
+
+            mostrar(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* ==========================================
+       ELIMINAR
+    ========================================== */
+
+    async function eliminar(id) {
+
+        const vehiculo =
+            vehiculos.find(
+                elemento => elemento.id === id
+            );
+
+
+        if (!vehiculo) {
+            return;
+        }
+
+
+        const nombre =
+            `${nombreMarca(vehiculo)} ${vehiculo.modelo}`;
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar el vehículo "${nombre}"?`
+            )
+        ) {
+            return;
+        }
+
+
+        try {
+
+            const respuesta =
+                await fetch(
+                    `${API}/${id}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+
+            if (!respuesta.ok) {
+
+                const texto =
+                    await respuesta.text();
+
+                throw new Error(
+                    texto ||
+                    'No fue posible eliminar el vehículo.'
+                );
+
+            }
+
+
+            mostrar(
+                'Vehículo eliminado correctamente.',
+                'success'
+            );
+
+
+            await cargarVehiculos();
+
+        } catch (error) {
+
+            mostrar(
+                'No se pudo eliminar el vehículo. ' +
+                'Si tiene productos asociados, ' +
+                'posteriormente manejaremos esa relación.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* ==========================================
+       MENSAJE
+    ========================================== */
+
+    function mostrar(texto, tipo) {
+
+        const elemento =
+            document.getElementById('message');
+
+
+        elemento.textContent =
+            texto;
+
+
+        elemento.className =
+            `message ${tipo}`;
+
+
+        setTimeout(() => {
+
+            elemento.className =
+                'message';
+
+            elemento.textContent =
+                '';
+
+        }, 3500);
+
+    }
+
+
+    /* ==========================================
+       ESCAPAR HTML
+    ========================================== */
+
+    function esc(valor) {
+
+        return String(valor)
+
+            .replaceAll('&', '&amp;')
+
+            .replaceAll('<', '&lt;')
+
+            .replaceAll('>', '&gt;')
+
+            .replaceAll('"', '&quot;')
+
+            .replaceAll("'", '&#039;');
+
+    }
+
+
+    /* ==========================================
+       CERRAR AL HACER CLIC AFUERA
+    ========================================== */
+
+    document
+        .getElementById('modal')
+        .addEventListener('click', evento => {
+
+            if (evento.target.id === 'modal') {
+
+                cerrarModal();
+
+            }
+
+        });
+
+</script>
+
+</body>
+</html>

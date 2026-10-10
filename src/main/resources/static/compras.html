@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Compras</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- =========================
+         BARRA LATERAL
+         ========================= -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">AS</div>
+            <span>AutoStock</span>
+        </div>
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html" class="active">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+            <a href="/logout" class="logout">
+                🚪 Cerrar sesión
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- =========================
+         CONTENIDO PRINCIPAL
+         ========================= -->
+    <main class="content">
+
+        <!-- ENCABEZADO -->
+        <div class="top">
+
+            <div>
+
+                <h1>Compras</h1>
+
+                <div class="subtitle">
+                    Registro de compras y entradas de productos al inventario.
+                </div>
+
+            </div>
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+        <!-- MENSAJES -->
+        <div id="message" class="message"></div>
+
+
+        <!-- =========================
+             BARRA DE HERRAMIENTAS
+             ========================= -->
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar por factura, proveedor o estado..."
+            >
+
+            <button
+                    id="btnNueva"
+                    class="btn-primary"
+                    type="button"
+            >
+                + Nueva compra
+            </button>
+
+        </section>
+
+
+        <!-- =========================
+             TABLA DE COMPRAS
+             ========================= -->
+        <section class="table-card">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>Factura</th>
+                    <th>Proveedor</th>
+                    <th>Fecha</th>
+                    <th>Subtotal</th>
+                    <th>Impuesto</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody id="tabla">
+
+                <tr>
+
+                    <td colspan="8" class="empty">
+                        Cargando compras...
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     MODAL NUEVA COMPRA
+     ========================= -->
+<div id="modal" class="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-head">
+
+            <h2>Nueva compra</h2>
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="form">
+
+            <!-- =========================
+                 DATOS PRINCIPALES
+                 ========================= -->
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="proveedor">
+                        Proveedor *
+                    </label>
+
+                    <select id="proveedor" required>
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="numeroFactura">
+                        Número de factura *
+                    </label>
+
+                    <input
+                            id="numeroFactura"
+                            type="text"
+                            maxlength="50"
+                            required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="fechaCompra">
+                        Fecha *
+                    </label>
+
+                    <input
+                            id="fechaCompra"
+                            type="datetime-local"
+                            required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="impuesto">
+                        Impuesto
+                    </label>
+
+                    <input
+                            id="impuesto"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 DETALLE DE LA COMPRA
+                 ========================= -->
+            <div class="section-title">
+                Detalle de la compra
+            </div>
+
+
+            <div class="details-box">
+
+                <div id="detalles"></div>
+
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="agregarDetalle()"
+                >
+                    + Agregar producto
+                </button>
+
+
+                <!-- TOTALES -->
+                <div class="totals">
+
+                    <div class="totals-box">
+
+                        <div class="total-line">
+
+                            <span>
+                                Subtotal
+                            </span>
+
+                            <strong id="totalSubtotal">
+                                $0,00
+                            </strong>
+
+                        </div>
+
+
+                        <div class="total-line">
+
+                            <span>
+                                Impuesto
+                            </span>
+
+                            <strong id="totalImpuesto">
+                                $0,00
+                            </strong>
+
+                        </div>
+
+
+                        <div class="total-line total-final">
+
+                            <span>
+                                Total
+                            </span>
+
+                            <strong id="totalGeneral">
+                                $0,00
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 OBSERVACIONES
+                 ========================= -->
+            <div class="form-group observaciones-group">
+
+                <label for="observaciones">
+                    Observaciones
+                </label>
+
+                <textarea
+                        id="observaciones"
+                        maxlength="500"
+                        placeholder="Observaciones de la compra..."
+                ></textarea>
+
+            </div>
+
+
+            <!-- =========================
+                 BOTONES
+                 ========================= -->
+            <div class="form-actions">
+
+                <button
+                        type="button"
+                        class="btn-cancel"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                        type="submit"
+                        class="btn-primary"
+                >
+                    Registrar compra
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const API = '/api/compras';
+    const PROV = '/api/proveedores';
+    const PROD = '/api/productos';
+
+    let compras = [];
+    let proveedores = [];
+    let productos = [];
+
+
+    /* =========================
+       INICIO
+       ========================= */
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        document
+            .getElementById('btnNueva')
+            .addEventListener('click', abrirNueva);
+
+
+        document
+            .getElementById('buscar')
+            .addEventListener('input', renderizar);
+
+
+        document
+            .getElementById('impuesto')
+            .addEventListener('input', calcularTotales);
+
+
+        document
+            .getElementById('form')
+            .addEventListener('submit', event => {
+
+                event.preventDefault();
+
+                guardar();
+
+            });
+
+
+        await Promise.all([
+
+            cargarProveedores(),
+
+            cargarProductos(),
+
+            cargarCompras()
+
+        ]);
+
+    });
+
+
+    /* =========================
+       PROVEEDORES
+       ========================= */
+
+    async function cargarProveedores() {
+
+        try {
+
+            const response = await fetch(PROV);
+
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            proveedores = await response.json();
+
+
+            document
+                .getElementById('proveedor')
+                .innerHTML =
+                    '<option value="">Seleccione...</option>' +
+
+                    proveedores
+                        .filter(x => x.estado !== false)
+                        .map(
+                            x =>
+                                `<option value="${x.id}">
+                                    ${esc(x.nit)} - ${esc(x.nombre)}
+                                </option>`
+                        )
+                        .join('');
+
+        } catch (error) {
+
+            mostrar(
+                'No fue posible cargar los proveedores.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       PRODUCTOS
+       ========================= */
+
+    async function cargarProductos() {
+
+        try {
+
+            const response = await fetch(PROD);
+
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            productos = await response.json();
+
+        } catch (error) {
+
+            mostrar(
+                'No fue posible cargar los productos.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       COMPRAS
+       ========================= */
+
+    async function cargarCompras() {
+
+        try {
+
+            const response = await fetch(API);
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'No fue posible cargar las compras.'
+                );
+
+            }
+
+            compras = await response.json();
+
+            renderizar();
+
+        } catch (error) {
+
+            document
+                .getElementById('tabla')
+                .innerHTML = `
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="empty"
+                        >
+                            No fue posible cargar las compras.
+                        </td>
+
+                    </tr>
+
+                `;
+
+            mostrar(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       RENDERIZAR TABLA
+       ========================= */
+
+    function renderizar() {
+
+        const texto =
+            document
+                .getElementById('buscar')
+                .value
+                .trim()
+                .toLowerCase();
+
+
+        const lista =
+            compras.filter(compra => {
+
+                return [
+
+                    compra.numeroFactura,
+
+                    compra.proveedor?.nombre,
+
+                    compra.proveedor?.nit,
+
+                    compra.estado
+
+                ]
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(texto);
+
+            });
+
+
+        const tbody =
+            document.getElementById('tabla');
+
+
+        if (!lista.length) {
+
+            tbody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="8"
+                        class="empty"
+                    >
+                        No hay compras registradas.
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML =
+
+            lista
+                .map(compra => `
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+                                ${esc(compra.numeroFactura || '')}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+                            ${esc(compra.proveedor?.nombre || '')}
+                        </td>
+
+
+                        <td>
+                            ${formatearFecha(compra.fechaCompra)}
+                        </td>
+
+
+                        <td>
+                            ${moneda(compra.subtotal)}
+                        </td>
+
+
+                        <td>
+                            ${moneda(compra.impuesto)}
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                ${moneda(compra.total)}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="
+                                status
+                                ${
+                                    String(compra.estado || '')
+                                        .toUpperCase() === 'REGISTRADA'
+                                        ? 'active'
+                                        : 'inactive'
+                                }
+                            ">
+
+                                ${esc(compra.estado || '')}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <button
+                                class="btn-edit"
+                                onclick="ver(${compra.id})"
+                            >
+                                Ver
+                            </button>
+
+
+                            <button
+                                class="btn-delete"
+                                onclick="eliminar(${compra.id})"
+                            >
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `)
+                .join('');
+
+    }
+
+
+    /* =========================
+       NUEVA COMPRA
+       ========================= */
+
+    function abrirNueva() {
+
+        document
+            .getElementById('form')
+            .reset();
+
+
+        const now = new Date();
+
+
+        now.setMinutes(
+            now.getMinutes() -
+            now.getTimezoneOffset()
+        );
+
+
+        document
+            .getElementById('fechaCompra')
+            .value =
+                now
+                    .toISOString()
+                    .slice(0, 16);
+
+
+        document
+            .getElementById('impuesto')
+            .value = '0';
+
+
+        document
+            .getElementById('detalles')
+            .innerHTML = '';
+
+
+        agregarDetalle();
+
+
+        calcularTotales();
+
+
+        document
+            .getElementById('modal')
+            .classList.add('show');
+
+    }
+
+
+    /* =========================
+       CERRAR MODAL
+       ========================= */
+
+    function cerrarModal() {
+
+        document
+            .getElementById('modal')
+            .classList.remove('show');
+
+    }
+
+
+    /* =========================
+       AGREGAR DETALLE
+       ========================= */
+
+    function agregarDetalle() {
+
+        const div =
+            document.createElement('div');
+
+
+        div.className = 'detail-row';
+
+
+        div.innerHTML = `
+
+            <div>
+
+                <label>
+                    Producto
+                </label>
+
+                <select class="d-producto">
+
+                    <option value="">
+                        Seleccione...
+                    </option>
+
+                    ${
+                        productos
+                            .filter(
+                                producto =>
+                                    producto.estado !== false
+                            )
+                            .map(
+                                producto =>
+                                    `<option value="${producto.id}">
+                                        ${esc(producto.codigo)} -
+                                        ${esc(producto.nombre)}
+                                    </option>`
+                            )
+                            .join('')
+                    }
+
+                </select>
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    Cantidad
+                </label>
+
+                <input
+                    class="d-cantidad"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="1"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    Precio unitario
+                </label>
+
+                <input
+                    class="d-precio"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    Descuento
+                </label>
+
+                <input
+                    class="d-descuento"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    Subtotal
+                </label>
+
+                <input
+                    class="d-subtotal"
+                    type="text"
+                    value="$0,00"
+                    readonly
+                >
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn-delete detail-delete"
+                onclick="
+                    this.parentElement.remove();
+                    calcularTotales();
+                "
+            >
+                ×
+            </button>
+
+        `;
+
+
+        document
+            .getElementById('detalles')
+            .appendChild(div);
+
+
+        div
+            .querySelectorAll('input, select')
+            .forEach(element => {
+
+                element.addEventListener(
+                    'input',
+                    calcularTotales
+                );
+
+            });
+
+    }
+
+
+    /* =========================
+       OBTENER DETALLES
+       ========================= */
+
+    function obtenerDetalles() {
+
+        return [
+
+            ...document
+                .querySelectorAll('.detail-row')
+
+        ].map(row => {
+
+            const productoId =
+                row
+                    .querySelector('.d-producto')
+                    .value;
+
+
+            const cantidad =
+                Number(
+                    row
+                        .querySelector('.d-cantidad')
+                        .value || 0
+                );
+
+
+            const precio =
+                Number(
+                    row
+                        .querySelector('.d-precio')
+                        .value || 0
+                );
+
+
+            const descuento =
+                Number(
+                    row
+                        .querySelector('.d-descuento')
+                        .value || 0
+                );
+
+
+            return {
+
+                row,
+
+                productoId,
+
+                cantidad,
+
+                precio,
+
+                descuento,
+
+                subtotal:
+                    Math.max(
+                        0,
+                        cantidad * precio -
+                        descuento
+                    )
+
+            };
+
+        });
+
+    }
+
+
+    /* =========================
+       CALCULAR TOTALES
+       ========================= */
+
+    function calcularTotales() {
+
+        let subtotal = 0;
+
+
+        obtenerDetalles()
+            .forEach(detalle => {
+
+                subtotal += detalle.subtotal;
+
+
+                detalle.row
+                    .querySelector('.d-subtotal')
+                    .value =
+                        moneda(detalle.subtotal);
+
+            });
+
+
+        const impuesto =
+            Number(
+                document
+                    .getElementById('impuesto')
+                    .value || 0
+            );
+
+
+        document
+            .getElementById('totalSubtotal')
+            .textContent =
+                moneda(subtotal);
+
+
+        document
+            .getElementById('totalImpuesto')
+            .textContent =
+                moneda(impuesto);
+
+
+        document
+            .getElementById('totalGeneral')
+            .textContent =
+                moneda(
+                    subtotal + impuesto
+                );
+
+    }
+
+
+    /* =========================
+       GUARDAR COMPRA
+       ========================= */
+
+    async function guardar() {
+
+        const proveedorId =
+            document
+                .getElementById('proveedor')
+                .value;
+
+
+        const detalles =
+            obtenerDetalles();
+
+
+        if (!proveedorId) {
+
+            mostrar(
+                'Debe seleccionar un proveedor.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (!detalles.length) {
+
+            mostrar(
+                'Debe agregar al menos un producto.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (
+            detalles.some(
+                detalle =>
+                    !detalle.productoId ||
+                    detalle.cantidad <= 0 ||
+                    detalle.precio < 0 ||
+                    detalle.descuento < 0
+            )
+        ) {
+
+            mostrar(
+                'Revisa los productos, cantidades, precios y descuentos.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        const proveedor =
+            proveedores.find(
+                proveedor =>
+                    String(proveedor.id) ===
+                    String(proveedorId)
+            );
+
+
+        const usuario = {
+            id: 1
+        };
+
+
+        const datos = {
+
+            proveedor,
+
+            usuario,
+
+            numeroFactura:
+                document
+                    .getElementById('numeroFactura')
+                    .value
+                    .trim(),
+
+            fechaCompra:
+                document
+                    .getElementById('fechaCompra')
+                    .value
+                    ?
+                    document
+                        .getElementById('fechaCompra')
+                        .value + ':00'
+                    :
+                    null,
+
+            subtotal:
+                detalles.reduce(
+                    (total, detalle) =>
+                        total + detalle.subtotal,
+                    0
+                ),
+
+            impuesto:
+                Number(
+                    document
+                        .getElementById('impuesto')
+                        .value || 0
+                ),
+
+            total: 0,
+
+            estado: 'REGISTRADA',
+
+            observaciones:
+                document
+                    .getElementById('observaciones')
+                    .value
+                    .trim()
+                ||
+                null,
+
+            detalles:
+                detalles.map(
+                    detalle => ({
+
+                        producto:
+                            productos.find(
+                                producto =>
+                                    String(producto.id) ===
+                                    String(detalle.productoId)
+                            ),
+
+                        cantidad:
+                            detalle.cantidad,
+
+                        precioUnitario:
+                            detalle.precio,
+
+                        descuento:
+                            detalle.descuento,
+
+                        subtotal:
+                            detalle.subtotal
+
+                    })
+                )
+
+        };
+
+
+        datos.total =
+            datos.subtotal +
+            datos.impuesto;
+
+
+        if (!datos.numeroFactura) {
+
+            mostrar(
+                'El número de factura es obligatorio.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    API,
+                    {
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body:
+                            JSON.stringify(datos)
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                const texto =
+                    await response.text();
+
+
+                throw new Error(
+                    texto ||
+                    'No fue posible registrar la compra.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrar(
+                'Compra registrada correctamente.',
+                'success'
+            );
+
+
+            await cargarCompras();
+
+        } catch (error) {
+
+            mostrar(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       VER COMPRA
+       ========================= */
+
+    function ver(id) {
+
+        const compra =
+            compras.find(
+                x =>
+                    x.id === id
+            );
+
+
+        if (!compra) {
+            return;
+        }
+
+
+        const detalles =
+            (compra.detalles || [])
+                .map(
+                    detalle =>
+                        `${detalle.producto?.nombre || 'Producto'}: ${detalle.cantidad} x ${moneda(detalle.precioUnitario)}`
+                )
+                .join('\n');
+
+
+        alert(
+
+            `Factura: ${compra.numeroFactura}\n` +
+
+            `Proveedor: ${compra.proveedor?.nombre || ''}\n` +
+
+            `Total: ${moneda(compra.total)}\n\n` +
+
+            (
+                detalles ||
+                'Sin detalle disponible.'
+            )
+
+        );
+
+    }
+
+
+    /* =========================
+       ELIMINAR COMPRA
+       ========================= */
+
+    async function eliminar(id) {
+
+        const compra =
+            compras.find(
+                x =>
+                    x.id === id
+            );
+
+
+        if (!compra) {
+            return;
+        }
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar la compra ${compra.numeroFactura}?`
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API}/${id}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                const texto =
+                    await response.text();
+
+
+                throw new Error(
+                    texto ||
+                    'No fue posible eliminar la compra.'
+                );
+
+            }
+
+
+            mostrar(
+                'Compra eliminada correctamente.',
+                'success'
+            );
+
+
+            await cargarCompras();
+
+        } catch (error) {
+
+            mostrar(
+                error.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       FORMATO MONEDA
+       ========================= */
+
+    function moneda(valor) {
+
+        return new Intl.NumberFormat(
+            'es-CO',
+            {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 2
+            }
+        ).format(
+            Number(valor || 0)
+        );
+
+    }
+
+
+    /* =========================
+       FORMATO FECHA
+       ========================= */
+
+    function formatearFecha(valor) {
+
+        if (!valor) {
+            return '';
+        }
+
+
+        const fecha =
+            new Date(valor);
+
+
+        return isNaN(fecha)
+            ? valor
+            : fecha.toLocaleString('es-CO');
+
+    }
+
+
+    /* =========================
+       MENSAJES
+       ========================= */
+
+    function mostrar(texto, tipo) {
+
+        const elemento =
+            document
+                .getElementById('message');
+
+
+        elemento.textContent = texto;
+
+
+        elemento.className =
+            `message ${tipo}`;
+
+
+        setTimeout(
+            () => {
+
+                elemento.className =
+                    'message';
+
+                elemento.textContent = '';
+
+            },
+            3500
+        );
+
+    }
+
+
+    /* =========================
+       ESCAPAR HTML
+       ========================= */
+
+    function esc(valor) {
+
+        return String(valor)
+
+            .replaceAll(
+                '&',
+                '&amp;'
+            )
+
+            .replaceAll(
+                '<',
+                '&lt;'
+            )
+
+            .replaceAll(
+                '>',
+                '&gt;'
+            )
+
+            .replaceAll(
+                '"',
+                '&quot;'
+            )
+
+            .replaceAll(
+                "'",
+                '&#039;'
+            );
+
+    }
+
+
+    /* =========================
+       CERRAR MODAL AL HACER
+       CLICK FUERA
+       ========================= */
+
+    document
+        .getElementById('modal')
+        .addEventListener(
+            'click',
+            event => {
+
+                if (
+                    event.target.id ===
+                    'modal'
+                ) {
+
+                    cerrarModal();
+
+                }
+
+            }
+        );
+
+</script>
+
+</body>
+</html>

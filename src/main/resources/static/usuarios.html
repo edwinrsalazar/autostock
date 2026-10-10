@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoStock - Usuarios</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+</head>
+
+
+<body>
+
+<div class="layout">
+
+
+    <!-- BARRA LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                AS
+            </div>
+
+            <div>
+                AutoStock
+            </div>
+
+        </div>
+
+
+        <nav class="menu">
+
+            <a href="/dashboard.html">
+                🏠 Inicio
+            </a>
+
+            <a href="/productos.html">
+                📦 Productos
+            </a>
+
+            <a href="/categorias.html">
+                🏷️ Categorías
+            </a>
+
+            <a href="/marcas.html">
+                🏷️ Marcas
+            </a>
+
+            <a href="/inventario.html">
+                📊 Inventario
+            </a>
+
+            <a href="/compras.html">
+                🛒 Compras
+            </a>
+
+            <a href="/ventas.html">
+                💰 Ventas
+            </a>
+
+            <a href="/clientes.html">
+                👥 Clientes
+            </a>
+
+            <a href="/proveedores.html">
+                🚚 Proveedores
+            </a>
+
+            <a href="/vehiculos.html">
+                🚗 Vehículos
+            </a>
+
+            <a href="/usuarios.html" class="active">
+                👤 Usuarios
+            </a>
+
+            <a href="/movimientos-inventario.html">
+                📋 Movimientos
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="content">
+
+
+        <!-- ENCABEZADO -->
+
+        <div class="top">
+
+            <div>
+
+                <h1>
+                    Usuarios
+                </h1>
+
+                <p>
+                    Usuarios y roles con acceso al sistema AutoStock.
+                </p>
+
+            </div>
+
+
+            <div class="user-badge">
+                Administrador
+            </div>
+
+        </div>
+
+
+
+        <!-- MENSAJE -->
+
+        <div
+                id="message"
+                class="message"
+        ></div>
+
+
+
+        <!-- BARRA DE HERRAMIENTAS -->
+
+        <section class="toolbar">
+
+            <input
+                    id="buscar"
+                    class="search"
+                    type="text"
+                    placeholder="Buscar por usuario, documento, nombre o correo..."
+            >
+
+
+            <button
+                    id="btnNuevo"
+                    type="button"
+                    class="btn btn-primary"
+            >
+                + Nuevo usuario
+            </button>
+
+        </section>
+
+
+
+        <!-- TABLA -->
+
+        <section class="table-card">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>
+                        Usuario
+                    </th>
+
+                    <th>
+                        Nombre
+                    </th>
+
+                    <th>
+                        Documento
+                    </th>
+
+                    <th>
+                        Correo
+                    </th>
+
+                    <th>
+                        Teléfono
+                    </th>
+
+                    <th>
+                        Rol
+                    </th>
+
+                    <th>
+                        Estado
+                    </th>
+
+                    <th>
+                        Acciones
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody id="tabla">
+
+                <tr>
+
+                    <td
+                            colspan="8"
+                            class="empty"
+                    >
+                        Cargando usuarios...
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- MODAL -->
+
+<div
+        id="modal"
+        class="modal"
+>
+
+    <div class="modal-content">
+
+
+        <!-- CABECERA DEL MODAL -->
+
+        <div class="modal-header">
+
+            <h2 id="titulo">
+                Nuevo usuario
+            </h2>
+
+
+            <button
+                    type="button"
+                    class="close"
+                    onclick="cerrarModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+
+        <!-- FORMULARIO -->
+
+        <form id="form">
+
+            <input
+                    type="hidden"
+                    id="id"
+            >
+
+
+            <div class="form-grid">
+
+
+                <!-- NOMBRES -->
+
+                <div class="form-group">
+
+                    <label for="nombres">
+                        Nombres *
+                    </label>
+
+                    <input
+                            id="nombres"
+                            type="text"
+                            maxlength="100"
+                            required
+                    >
+
+                </div>
+
+
+
+                <!-- APELLIDOS -->
+
+                <div class="form-group">
+
+                    <label for="apellidos">
+                        Apellidos *
+                    </label>
+
+                    <input
+                            id="apellidos"
+                            type="text"
+                            maxlength="100"
+                            required
+                    >
+
+                </div>
+
+
+
+                <!-- DOCUMENTO -->
+
+                <div class="form-group">
+
+                    <label for="documento">
+                        Documento *
+                    </label>
+
+                    <input
+                            id="documento"
+                            type="text"
+                            maxlength="20"
+                            required
+                    >
+
+                </div>
+
+
+
+                <!-- CORREO -->
+
+                <div class="form-group">
+
+                    <label for="correo">
+                        Correo *
+                    </label>
+
+                    <input
+                            id="correo"
+                            type="email"
+                            maxlength="120"
+                            required
+                    >
+
+                </div>
+
+
+
+                <!-- USUARIO -->
+
+                <div class="form-group">
+
+                    <label for="username">
+                        Usuario *
+                    </label>
+
+                    <input
+                            id="username"
+                            type="text"
+                            maxlength="50"
+                            required
+                    >
+
+                </div>
+
+
+
+                <!-- TELÉFONO -->
+
+                <div class="form-group">
+
+                    <label for="telefono">
+                        Teléfono
+                    </label>
+
+                    <input
+                            id="telefono"
+                            type="text"
+                            maxlength="20"
+                    >
+
+                </div>
+
+
+
+                <!-- ROL -->
+
+                <div class="form-group">
+
+                    <label for="rol">
+                        Rol *
+                    </label>
+
+                    <select
+                            id="rol"
+                            required
+                    >
+
+                        <option value="">
+                            Seleccione un rol...
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- ESTADO -->
+
+                <div class="form-group">
+
+                    <label for="estado">
+                        Estado
+                    </label>
+
+                    <select id="estado">
+
+                        <option value="true">
+                            Activo
+                        </option>
+
+                        <option value="false">
+                            Inactivo
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- CONTRASEÑA -->
+
+                <div class="form-group full">
+
+                    <label for="contrasena">
+
+                        Contraseña
+
+                        <span id="passRequired">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <input
+                            id="contrasena"
+                            type="password"
+                            maxlength="255"
+                            autocomplete="new-password"
+                    >
+
+
+                    <div
+                            class="warning"
+                            id="passHelp"
+                    >
+                        En edición, déjala vacía para conservar la contraseña actual.
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- BOTONES -->
+
+            <div class="modal-actions">
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="cerrarModal()"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                        type="submit"
+                        class="btn btn-primary"
+                >
+                    Guardar usuario
+                </button>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+    const API = '/api/usuarios';
+    const ROLES = '/api/roles';
+
+    let usuarios = [];
+    let roles = [];
+
+
+
+    /* INICIALIZACIÓN */
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        async () => {
+
+            document
+                .getElementById('btnNuevo')
+                .addEventListener(
+                    'click',
+                    abrirNuevo
+                );
+
+
+            document
+                .getElementById('buscar')
+                .addEventListener(
+                    'input',
+                    renderizar
+                );
+
+
+            document
+                .getElementById('form')
+                .addEventListener(
+                    'submit',
+                    e => {
+
+                        e.preventDefault();
+
+                        guardar();
+
+                    }
+                );
+
+
+            await cargarRoles();
+
+            await cargarUsuarios();
+
+        }
+    );
+
+
+
+    /* CARGAR ROLES */
+
+    async function cargarRoles() {
+
+        try {
+
+            const r =
+                await fetch(ROLES);
+
+
+            if (!r.ok) {
+
+                throw new Error();
+
+            }
+
+
+            roles =
+                await r.json();
+
+
+            document
+                .getElementById('rol')
+                .innerHTML =
+
+                '<option value="">Seleccione un rol...</option>' +
+
+                roles
+                    .filter(
+                        x => x.estado !== false
+                    )
+                    .map(
+                        x =>
+
+                            `<option value="${x.id}">
+                                ${esc(x.nombre)}
+                            </option>`
+
+                    )
+                    .join('');
+
+
+        } catch (e) {
+
+            mostrar(
+                'No fue posible cargar los roles.',
+                'error'
+            );
+
+        }
+
+    }
+
+
+
+    /* CARGAR USUARIOS */
+
+    async function cargarUsuarios() {
+
+        try {
+
+            const r =
+                await fetch(API);
+
+
+            if (!r.ok) {
+
+                throw new Error(
+                    'No fue posible cargar los usuarios.'
+                );
+
+            }
+
+
+            usuarios =
+                await r.json();
+
+
+            renderizar();
+
+
+        } catch (e) {
+
+            document
+                .getElementById('tabla')
+                .innerHTML =
+
+                `
+                <tr>
+
+                    <td
+                        colspan="8"
+                        class="empty"
+                    >
+                        No fue posible cargar los usuarios.
+                    </td>
+
+                </tr>
+                `;
+
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+
+    /* OBTENER NOMBRE DEL ROL */
+
+    function nombreRol(u) {
+
+        return (
+            u.rol?.nombre ||
+
+            roles.find(
+                r => r.id === u.rol?.id
+            )?.nombre ||
+
+            'Sin rol'
+        );
+
+    }
+
+
+
+    /* RENDERIZAR TABLA */
+
+    function renderizar() {
+
+        const t =
+            document
+                .getElementById('buscar')
+                .value
+                .trim()
+                .toLowerCase();
+
+
+        const lista =
+            usuarios.filter(
+                u =>
+
+                    [
+                        u.username,
+                        u.documento,
+                        u.nombres,
+                        u.apellidos,
+                        u.correo,
+                        nombreRol(u)
+
+                    ]
+                        .join(' ')
+                        .toLowerCase()
+                        .includes(t)
+
+            );
+
+
+        const tbody =
+            document.getElementById('tabla');
+
+
+        if (!lista.length) {
+
+            tbody.innerHTML =
+
+                `
+                <tr>
+
+                    <td
+                        colspan="8"
+                        class="empty"
+                    >
+                        No hay usuarios registrados.
+                    </td>
+
+                </tr>
+                `;
+
+            return;
+
+        }
+
+
+        tbody.innerHTML =
+
+            lista
+                .map(
+                    u =>
+
+                        `
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    ${esc(u.username || '')}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+                                ${esc(
+                                    (u.nombres || '') +
+                                    ' ' +
+                                    (u.apellidos || '')
+                                )}
+                            </td>
+
+
+                            <td>
+                                ${esc(u.documento || '')}
+                            </td>
+
+
+                            <td>
+                                ${esc(u.correo || '')}
+                            </td>
+
+
+                            <td>
+                                ${esc(u.telefono || '')}
+                            </td>
+
+
+                            <td>
+                                ${esc(nombreRol(u))}
+                            </td>
+
+
+                            <td>
+
+                                <span
+                                    class="status ${
+                                        u.estado === false
+                                            ? 'inactive'
+                                            : 'active'
+                                    }"
+                                >
+                                    ${
+                                        u.estado === false
+                                            ? 'Inactivo'
+                                            : 'Activo'
+                                    }
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <button
+                                    class="btn btn-edit"
+                                    onclick="editar(${u.id})"
+                                >
+                                    Editar
+                                </button>
+
+
+                                <button
+                                    class="btn btn-delete"
+                                    onclick="eliminar(${u.id})"
+                                >
+                                    Eliminar
+                                </button>
+
+                            </td>
+
+                        </tr>
+                        `
+
+                )
+                .join('');
+
+    }
+
+
+
+    /* LIMPIAR FORMULARIO */
+
+    function limpiar() {
+
+        [
+            'id',
+            'nombres',
+            'apellidos',
+            'documento',
+            'correo',
+            'username',
+            'telefono',
+            'contrasena'
+
+        ]
+        .forEach(
+            x =>
+                document
+                    .getElementById(x)
+                    .value = ''
+        );
+
+
+        document
+            .getElementById('rol')
+            .value = '';
+
+
+        document
+            .getElementById('estado')
+            .value = 'true';
+
+    }
+
+
+
+    /* NUEVO USUARIO */
+
+    function abrirNuevo() {
+
+        limpiar();
+
+
+        document
+            .getElementById('titulo')
+            .textContent =
+            'Nuevo usuario';
+
+
+        document
+            .getElementById('contrasena')
+            .required = true;
+
+
+        document
+            .getElementById('passRequired')
+            .textContent = '*';
+
+
+        document
+            .getElementById('modal')
+            .classList
+            .add('show');
+
+
+        document
+            .getElementById('nombres')
+            .focus();
+
+    }
+
+
+
+    /* EDITAR USUARIO */
+
+    function editar(id) {
+
+        const u =
+            usuarios.find(
+                x => x.id === id
+            );
+
+
+        if (!u) {
+            return;
+        }
+
+
+        document
+            .getElementById('titulo')
+            .textContent =
+            'Editar usuario';
+
+
+        document
+            .getElementById('id')
+            .value =
+            u.id;
+
+
+        document
+            .getElementById('nombres')
+            .value =
+            u.nombres || '';
+
+
+        document
+            .getElementById('apellidos')
+            .value =
+            u.apellidos || '';
+
+
+        document
+            .getElementById('documento')
+            .value =
+            u.documento || '';
+
+
+        document
+            .getElementById('correo')
+            .value =
+            u.correo || '';
+
+
+        document
+            .getElementById('username')
+            .value =
+            u.username || '';
+
+
+        document
+            .getElementById('telefono')
+            .value =
+            u.telefono || '';
+
+
+        document
+            .getElementById('rol')
+            .value =
+            u.rol?.id || '';
+
+
+        document
+            .getElementById('estado')
+            .value =
+            String(
+                u.estado !== false
+            );
+
+
+        document
+            .getElementById('contrasena')
+            .value = '';
+
+
+        document
+            .getElementById('contrasena')
+            .required = false;
+
+
+        document
+            .getElementById('passRequired')
+            .textContent = '';
+
+
+        document
+            .getElementById('modal')
+            .classList
+            .add('show');
+
+    }
+
+
+
+    /* CERRAR MODAL */
+
+    function cerrarModal() {
+
+        document
+            .getElementById('modal')
+            .classList
+            .remove('show');
+
+    }
+
+
+
+    /* GUARDAR */
+
+    async function guardar() {
+
+        const id =
+            document
+                .getElementById('id')
+                .value;
+
+
+        const rolId =
+            document
+                .getElementById('rol')
+                .value;
+
+
+        const password =
+            document
+                .getElementById('contrasena')
+                .value;
+
+
+        if (!rolId) {
+
+            mostrar(
+                'Debe seleccionar un rol.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (!id && !password) {
+
+            mostrar(
+                'La contraseña es obligatoria para un usuario nuevo.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        const rol =
+            roles.find(
+                r =>
+                    String(r.id) ===
+                    String(rolId)
+            );
+
+
+        const datos = {
+
+            nombres:
+                document
+                    .getElementById('nombres')
+                    .value
+                    .trim(),
+
+            apellidos:
+                document
+                    .getElementById('apellidos')
+                    .value
+                    .trim(),
+
+            documento:
+                document
+                    .getElementById('documento')
+                    .value
+                    .trim(),
+
+            correo:
+                document
+                    .getElementById('correo')
+                    .value
+                    .trim(),
+
+            username:
+                document
+                    .getElementById('username')
+                    .value
+                    .trim(),
+
+            telefono:
+                document
+                    .getElementById('telefono')
+                    .value
+                    .trim() ||
+                null,
+
+            rol,
+
+            estado:
+                document
+                    .getElementById('estado')
+                    .value === 'true'
+
+        };
+
+
+        if (password) {
+
+            datos.contrasena =
+                password;
+
+        }
+
+
+        if (
+            !datos.nombres ||
+            !datos.apellidos ||
+            !datos.documento ||
+            !datos.correo ||
+            !datos.username
+        ) {
+
+            mostrar(
+                'Completa todos los campos obligatorios.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const r =
+                await fetch(
+                    id
+                        ? `${API}/${id}`
+                        : API,
+                    {
+                        method:
+                            id
+                                ? 'PUT'
+                                : 'POST',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body:
+                            JSON.stringify(datos)
+                    }
+                );
+
+
+            if (!r.ok) {
+
+                const t =
+                    await r.text();
+
+
+                throw new Error(
+                    t ||
+                    'No fue posible guardar el usuario.'
+                );
+
+            }
+
+
+            cerrarModal();
+
+
+            mostrar(
+                id
+                    ? 'Usuario actualizado correctamente.'
+                    : 'Usuario creado correctamente.',
+                'success'
+            );
+
+
+            await cargarUsuarios();
+
+
+        } catch (e) {
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+
+    /* ELIMINAR */
+
+    async function eliminar(id) {
+
+        const u =
+            usuarios.find(
+                x => x.id === id
+            );
+
+
+        if (!u) {
+            return;
+        }
+
+
+        if (u.username === 'admin') {
+
+            mostrar(
+                'El usuario administrador principal no debe eliminarse.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        if (
+            !confirm(
+                `¿Deseas eliminar al usuario "${u.username}"?`
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const r =
+                await fetch(
+                    `${API}/${id}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+
+            if (!r.ok) {
+
+                const t =
+                    await r.text();
+
+
+                throw new Error(
+                    t ||
+                    'No fue posible eliminar el usuario.'
+                );
+
+            }
+
+
+            mostrar(
+                'Usuario eliminado correctamente.',
+                'success'
+            );
+
+
+            await cargarUsuarios();
+
+
+        } catch (e) {
+
+            mostrar(
+                e.message,
+                'error'
+            );
+
+        }
+
+    }
+
+
+
+    /* MENSAJES */
+
+    function mostrar(t, tipo) {
+
+        const e =
+            document
+                .getElementById('message');
+
+
+        e.textContent = t;
+
+
+        e.className =
+            `message ${tipo}`;
+
+
+        setTimeout(
+            () => {
+
+                e.className =
+                    'message';
+
+                e.textContent =
+                    '';
+
+            },
+            3500
+        );
+
+    }
+
+
+
+    /* ESCAPAR HTML */
+
+    function esc(v) {
+
+        return String(v)
+
+            .replaceAll(
+                '&',
+                '&amp;'
+            )
+
+            .replaceAll(
+                '<',
+                '&lt;'
+            )
+
+            .replaceAll(
+                '>',
+                '&gt;'
+            )
+
+            .replaceAll(
+                '"',
+                '&quot;'
+            )
+
+            .replaceAll(
+                "'",
+                '&#039;'
+            );
+
+    }
+
+
+
+    /* CERRAR AL HACER CLIC FUERA */
+
+    document
+        .getElementById('modal')
+        .addEventListener(
+            'click',
+            e => {
+
+                if (
+                    e.target.id === 'modal'
+                ) {
+
+                    cerrarModal();
+
+                }
+
+            }
+        );
+
+</script>
+
+</body>
+
+</html>
